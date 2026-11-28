@@ -5,6 +5,12 @@ class MiRachaTest < ActionDispatch::IntegrationTest
     travel_to Time.zone.local(2026, 11, 20, 12, 0)
   end
 
+  test "se llega desde el menú de cualquier página" do
+    get chatbot_path
+
+    assert_select "nav a.nav-link[href=?]", racha_path, text: "Mi racha"
+  end
+
   test "sin nombre elegido pide registrarse" do
     get racha_path
 
