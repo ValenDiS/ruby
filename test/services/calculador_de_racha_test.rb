@@ -112,4 +112,12 @@ class CalculadorDeRachaTest < ActiveSupport::TestCase
     assert_equal 3, racha.actual
     assert_equal 3, racha.mejor
   end
+
+  test "sabe si hoy ya jugó" do
+    jugar(1.day.ago)
+    assert_not racha.jugo_hoy?
+
+    jugar(1.hour.ago)
+    assert racha.jugo_hoy?
+  end
 end

@@ -14,7 +14,7 @@ class CalculadorDeRacha
   # Días seguidos hasta hoy. Si hoy todavía no jugó, la racha de ayer sigue viva
   # hasta que termine el día.
   def actual
-    desde = dias_jugados.include?(@hoy) ? @hoy : @hoy.yesterday
+    desde = jugo_hoy? ? @hoy : @hoy.yesterday
     dias_seguidos_hasta(desde)
   end
 
@@ -22,6 +22,10 @@ class CalculadorDeRacha
   # así todas las partidas del mismo día tienen el mismo bonus.
   def contando_hoy
     dias_seguidos_hasta(@hoy.yesterday) + 1
+  end
+
+  def jugo_hoy?
+    dias_jugados.include?(@hoy)
   end
 
   # La racha más larga que tuvo el jugador, aunque ya se haya cortado.

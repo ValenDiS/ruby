@@ -1,0 +1,46 @@
+<% content_for :title, "Mi racha | Rubípticos" %>
+
+<main class="container py-4">
+  <h1>Mi racha</h1>
+  <p>Jugá al menos un críptico por día para mantenerla. Rendirse también cuenta.</p>
+
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-sm-4">
+      <div class="card h-100 text-center">
+        <div class="card-body">
+          <p class="card-text text-body-secondary mb-1">Racha actual</p>
+          <p class="display-5 fw-bold mb-0" id="racha-actual"><%= @racha.actual %></p>
+          <p class="mb-0"><%= @racha.actual == 1 ? "día" : "días" %></p>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-sm-4">
+      <div class="card h-100 text-center">
+        <div class="card-body">
+          <p class="card-text text-body-secondary mb-1">Mejor racha</p>
+          <p class="display-5 fw-bold mb-0" id="mejor-racha"><%= @racha.mejor %></p>
+          <p class="mb-0"><%= @racha.mejor == 1 ? "día" : "días" %></p>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-sm-4">
+      <div class="card h-100 text-center">
+        <div class="card-body">
+          <p class="card-text text-body-secondary mb-1">Puntos totales</p>
+          <p class="display-5 fw-bold mb-0" id="puntos-totales"><%= jugador_actual.puntos_totales %></p>
+          <p class="mb-0">puntos</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <% if @racha.jugo_hoy? %>
+    <p class="alert alert-success" role="status">Ya jugaste hoy. ¡Volvé mañana para seguir sumando días!</p>
+  <% elsif @racha.actual.positive? %>
+    <p class="alert alert-warning" role="status">Todavía no jugaste hoy: si no jugás antes de medianoche, la racha vuelve a cero.</p>
+  <% else %>
+    <p class="alert alert-info" role="status">Jugá un críptico hoy para empezar una racha.</p>
+  <% end %>
+
+  <%= link_to "Jugar", new_partida_path, class: "btn btn-primary" %>
+</main>
