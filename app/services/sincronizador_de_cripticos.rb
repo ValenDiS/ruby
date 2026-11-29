@@ -27,9 +27,11 @@ class SincronizadorDeCripticos
     IOError, OpenSSL::SSL::SSLError, Net::HTTPBadResponse, Net::ProtocolError
   ].freeze
 
-  # Cuando exista la configuración del admin (issue 5), cambiar por la URL guardada ahí.
+  # URL que usan db:seed y la tarea rake cuando no se pasa una explícita:
+  #   1. la variable de entorno CRIPTICOS_URL (para desarrollar sin conexión);
+  #   2. la URL guardada por el admin en Configuración (por defecto, URL_POR_DEFECTO).
   def self.url_configurada
-    ENV["CRIPTICOS_URL"].presence || URL_POR_DEFECTO
+    ENV["CRIPTICOS_URL"].presence || Configuracion.actual.url_fuente
   end
 
   def self.call(...)
