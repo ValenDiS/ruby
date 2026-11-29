@@ -9,10 +9,12 @@ class Admin::SincronizacionesControllerTest < ActionDispatch::IntegrationTest
 
     get admin_sincronizaciones_path
     assert_response :success
+    assert_includes response.body, users(:admin).email_address
 
     get admin_sincronizacion_path(sincronizacion)
     assert_response :success
     assert_includes response.body, "cr-104"
+    assert_includes response.body, users(:admin).email_address
   end
 
   test "sincronizar ahora con la fuente caída informa el error y registra al admin" do
