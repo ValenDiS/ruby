@@ -50,6 +50,27 @@ class SincronizacionTest < ActiveSupport::TestCase
     end
   end
 
+  # ---------- Usuario que la hizo ----------
+
+  test "el usuario es opcional: la carga inicial la hace el sistema" do
+    assert sincronizacion(user: nil).valid?
+    assert_equal users(:admin), crear(user: users(:admin)).reload.user
+  end
+
+  test "la base rechaza un usuario que no existe" do
+    assert_raises(ActiveRecord::InvalidForeignKey) do
+      Sincronizacion.insert_all!([ { url: URL, estado: "exitosa", user_id: 999_999 } ])
+    end
+  end
+
+  test "si se borra el usuario, la sincronización queda en el historial sin usuario" do
+    sinc = crear(user: users(:editor))
+
+    users(:editor).destroy!
+
+    assert_nil sinc.reload.user_id
+  end
+
   # ---------- resumen ----------
 
   test "resumen de una sincronización exitosa muestra la versión y los contadores" do
