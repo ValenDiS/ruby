@@ -26,6 +26,14 @@ class FiltroDeCripticosTest < ActiveSupport::TestCase
     assert_equal [ @mate ], filtrar(estado: "fuera_de_fuente")
   end
 
+  test "filtra por elegible para el críptico del día" do
+    @mate.update!(elegible_dia: false)
+    @gato.update!(elegible_dia: true)
+
+    assert_equal [ @gato ], filtrar(del_dia: "si")
+    assert_equal [ @mate ], filtrar(del_dia: "no")
+  end
+
   test "ignora los filtros vacíos" do
     assert_equal 2, filtrar(dificultad: "", tipo: nil).size
   end

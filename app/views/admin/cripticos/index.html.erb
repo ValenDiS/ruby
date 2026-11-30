@@ -16,13 +16,24 @@
   <div class="col-6 col-md">
     <%= form.select :origen, @origenes, { include_blank: "Todos los orígenes", selected: @filtros[:origen] }, class: "form-select" %>
   </div>
+  <div class="col-6 col-md">
+    <%= form.select :del_dia, [ [ "Elegibles para el día", "si" ], [ "No elegibles", "no" ] ],
+                    { include_blank: "Del día: todos", selected: @filtros[:del_dia] }, class: "form-select" %>
+  </div>
   <div class="col-12 col-md-auto">
     <%= form.submit "Filtrar", name: nil, class: "btn btn-primary" %>
     <%= link_to "Limpiar", admin_cripticos_path, class: "btn btn-link" %>
   </div>
 <% end %>
 
-<p class="text-body-secondary"><%= pluralize(@cripticos.size, "críptico", plural: "crípticos") %></p>
+<p class="text-body-secondary">
+  <%= pluralize(@cripticos.size, "críptico", plural: "crípticos") %>.
+  <% if @criptico_de_hoy %>
+    Críptico del día de hoy: <strong><%= @criptico_de_hoy.id_fuente %></strong>.
+  <% else %>
+    Hoy no hay críptico del día: marcá al menos uno como elegible.
+  <% end %>
+</p>
 
 <div class="table-responsive">
   <table class="table align-middle">
@@ -37,6 +48,7 @@
         <th>% resuelto</th>
         <th>Tiempo promedio</th>
         <th>Estado</th>
+        <th>Del día</th>
         <th></th>
       </tr>
     </thead>
@@ -60,6 +72,14 @@
             <% else %>
               <span class="badge text-bg-warning">Desactivado</span>
             <% end %>
+          </td>
+          <td class="text-nowrap">
+            <% if criptico == @criptico_de_hoy %>
+              <span class="badge text-bg-primary">Hoy</span>
+            <% end %>
+            <%= button_to criptico.elegible_dia? ? "Quitar" : "Marcar", admin_criptico_path(criptico),
+                          method: :patch, params: { criptico: { elegible_dia: !criptico.elegible_dia? } },
+                          form_class: "d-inline", class: "btn btn-sm #{criptico.elegible_dia? ? "btn-primary" : "btn-outline-primary"}" %>
           </td>
           <td class="text-end">
             <%= button_to criptico.activo? ? "Desactivar" : "Activar", admin_criptico_path(criptico),
