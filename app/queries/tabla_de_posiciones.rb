@@ -1,6 +1,7 @@
 # Calcula el top de una pestaña y conserva la fila del jugador aunque quede fuera.
 class TablaDePosiciones
   LIMITE = 20
+  PESTANAS = %w[semana historico rachas].freeze
   Resultado = Data.define(:top, :fila_jugador)
   Fila = Data.define(:posicion, :jugador_id, :nombre, :puntos, :resueltos, :tiempo_promedio,
                      :porcentaje_sin_pistas, :racha_actual, :mejor_racha)

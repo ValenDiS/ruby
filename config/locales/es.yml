@@ -1,4 +1,9 @@
 es:
+  posiciones:
+    pestanas:
+      semana: Esta semana
+      historico: Histórico
+      rachas: Mejores rachas
   juego:
     dificultades:
       facil: Fácil
