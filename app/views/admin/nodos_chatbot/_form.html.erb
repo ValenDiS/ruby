@@ -1,0 +1,49 @@
+<%= form_with model: [ :admin, @nodo ] do |form| %>
+  <% if @nodo.errors.any? %>
+    <ul class="alert alert-danger ps-5" role="alert">
+      <% @nodo.errors.full_messages.each do |mensaje| %>
+        <li><%= mensaje %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <% if @nodo.new_record? %>
+    <div class="mb-3">
+      <%= form.label :clave, "Clave del tema", class: "form-label" %>
+      <%= form.text_field :clave, required: true, class: "form-control", aria: { describedby: "ayuda-clave" } %>
+      <small id="ayuda-clave" class="form-text">Identifica el tema en los enlaces y se conserva después de guardarlo.</small>
+    </div>
+  <% end %>
+  <div class="mb-3">
+    <%= form.label :mensaje, "Mensaje", class: "form-label" %>
+    <%= form.text_area :mensaje, required: true, rows: 3, class: "form-control" %>
+  </div>
+  <div class="mb-3">
+    <%= form.label :ejemplo, "Ejemplo propio (opcional)", class: "form-label" %>
+    <%= form.text_area :ejemplo, rows: 2, class: "form-control" %>
+  </div>
+
+  <h2 class="h5">Botones del tema</h2>
+  <%= form.fields_for :opciones do |opcion| %>
+    <fieldset class="row align-items-end g-2 mb-3">
+      <legend class="h6"><%= opcion.object.persisted? ? "Editar botón" : "Agregar botón (opcional)" %></legend>
+      <div class="col-md">
+        <%= opcion.label :texto, "Texto del botón", class: "form-label" %>
+        <%= opcion.text_field :texto, class: "form-control" %>
+      </div>
+      <div class="col-md">
+        <%= opcion.label :destino_id, "Tema de destino", class: "form-label" %>
+        <%= opcion.select :destino_id, @destinos, { include_blank: "Elegí un tema" }, class: "form-select" %>
+      </div>
+      <% if opcion.object.persisted? %>
+        <div class="col-md-auto">
+          <%= opcion.check_box :_destroy, class: "form-check-input" %>
+          <%= opcion.label :_destroy, "Quitar botón", class: "form-check-label" %>
+        </div>
+      <% end %>
+    </fieldset>
+  <% end %>
+
+  <%= form.submit "Guardar", class: "btn btn-primary" %>
+  <%= link_to "Volver a los temas", admin_nodos_chatbot_path, class: "btn btn-link" %>
+<% end %>

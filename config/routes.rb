@@ -17,6 +17,7 @@ Rails.application.routes.draw do
 
   namespace :admin do
     root "dashboard#show"
+    resources :nodos_chatbot, except: :show
     resources :users, only: %i[ index new create edit update ]
     resources :puntajes_por_tipo, only: %i[ index update ]
     resources :multiplicadores_dificultad, only: :update

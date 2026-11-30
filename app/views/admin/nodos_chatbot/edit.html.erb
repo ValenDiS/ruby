@@ -1,0 +1,7 @@
+<h1 class="h3">Editar tema · <%= @nodo.clave %></h1>
+<%= render "form" %>
+
+<% unless @nodo.bienvenida? %>
+  <%= button_to "Eliminar tema", admin_nodo_chatbot_path(@nodo), method: :delete, class: "btn btn-outline-danger mt-4",
+                form: { data: { turbo_confirm: "¿Eliminar este tema y sus botones?" } } %>
+<% end %>
