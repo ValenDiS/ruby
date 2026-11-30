@@ -18,6 +18,7 @@ Rails.application.routes.draw do
 
   namespace :admin do
     root "dashboard#show"
+    get "estadisticas", to: "estadisticas#show", as: :estadisticas
     resources :nodos_chatbot, except: :show
     resources :users, only: %i[ index new create edit update ]
     resources :puntajes_por_tipo, only: %i[ index update ]
