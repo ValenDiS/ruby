@@ -22,9 +22,6 @@ class EstadisticasDeCriptico
   # Lo que devuelve un críptico que nadie jugó todavía.
   SIN_PARTIDAS = Estadistica.new(veces_jugado: 0, resueltas: 0, porcentaje_resuelto: nil, tiempo_promedio: nil)
 
-  # Diferencia en segundos entre dos datetime en SQLite (julianday da días con decimales).
-  SEGUNDOS_RESOLVIENDO = "(julianday(resuelto_at) - julianday(iniciado_at)) * 86400".freeze
-
   # cripticos: una relación o lista de crípticos (por ej. el resultado de los
   # filtros del admin). Si se omite, calcula para todos.
   def initialize(cripticos = nil)
@@ -38,7 +35,7 @@ class EstadisticasDeCriptico
       :criptico_id,
       Arel.sql("COUNT(*)"),
       Arel.sql("COUNT(resuelto_at)"),
-      Arel.sql("AVG(CASE WHEN resuelto_at IS NOT NULL THEN #{SEGUNDOS_RESOLVIENDO} END)")
+      Arel.sql("AVG(CASE WHEN resuelto_at IS NOT NULL THEN #{Partida::SEGUNDOS_RESOLVIENDO_SQL} END)")
     )
 
     estadisticas = filas.to_h do |criptico_id, jugadas, resueltas, promedio|

@@ -42,6 +42,15 @@ es:
         one: Usuario
         other: Usuarios
     attributes:
+      nodo_chatbot:
+        clave: Clave
+        mensaje: Mensaje
+        ejemplo: Ejemplo
+        opciones_entrantes: botones que apuntan a este tema
+      nodo_chatbot/opciones:
+        texto: Texto del botón
+        destino: Tema de destino
+        destino_id: Tema de destino
       user:
         email_address: Email
         password: Contraseña

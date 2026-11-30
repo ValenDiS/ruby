@@ -8,6 +8,9 @@
       <% nodo.opciones.each do |opcion| %>
         <li><%= link_to opcion.texto, chatbot_path(nodo: opcion.destino.clave), class: "btn btn-outline-primary text-start" %></li>
       <% end %>
+      <% unless nodo.bienvenida? || nodo.opciones.any? { |opcion| opcion.destino.bienvenida? && opcion.texto == "Volver al menú" } %>
+        <li><%= link_to "Volver al menú", chatbot_path, class: "btn btn-outline-primary text-start" %></li>
+      <% end %>
     </ul>
   </div>
 <% else %>
