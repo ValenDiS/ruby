@@ -1,12 +1,6 @@
 require "application_system_test_case"
 
 class ChatbotTest < ApplicationSystemTestCase
-  def teardown
-    # Chrome rechaza el borrado del origen "*" de Capybara 3.40. Cerrar el navegador descarta la sesión.
-    page.driver.quit
-    super
-  end
-
   test "el administrador agrega un tema y lo enlaza desde la bienvenida" do
     load Rails.root.join("db/seeds/chatbot.rb")
     visit new_session_path

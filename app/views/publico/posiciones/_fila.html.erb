@@ -1,0 +1,26 @@
+<% propia = fila == @tabla.fila_jugador %>
+<%= tag.tr class: class_names("table-primary": propia).presence do %>
+  <td><%= fila.posicion %></td>
+  <th scope="row">
+    <%= fila.nombre %>
+    <% if propia %><span class="badge text-bg-primary">Vos</span><% end %>
+  </th>
+  <td class="text-end"><%= fila.puntos %></td>
+  <td class="text-end"><%= fila.resueltos %></td>
+  <td class="text-end text-nowrap">
+    <% if fila.tiempo_promedio %>
+      <%= number_with_precision(fila.tiempo_promedio, precision: 3, strip_insignificant_zeros: true, separator: ",") %> s
+    <% else %>
+      —
+    <% end %>
+  </td>
+  <td class="text-end text-nowrap">
+    <% if fila.porcentaje_sin_pistas %>
+      <%= number_to_percentage(fila.porcentaje_sin_pistas, precision: 1, strip_insignificant_zeros: true, separator: ",", format: "%n %") %>
+    <% else %>
+      —
+    <% end %>
+  </td>
+  <td class="text-end text-nowrap"><%= pluralize(fila.racha_actual, "día", plural: "días") %></td>
+  <td class="text-end"><span class="badge rounded-pill text-bg-secondary"><%= pluralize(fila.mejor_racha, "día", plural: "días") %></span></td>
+<% end %>
