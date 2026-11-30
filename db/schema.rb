@@ -38,6 +38,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_120000) do
     t.boolean "en_fuente", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "elegible_dia", default: false, null: false
     t.index ["dificultad", "activo", "en_fuente"], name: "index_cripticos_on_dificultad_and_activo_and_en_fuente"
     t.index ["id_fuente"], name: "index_cripticos_on_id_fuente", unique: true
     t.index ["tipo"], name: "index_cripticos_on_tipo"

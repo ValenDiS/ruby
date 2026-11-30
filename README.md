@@ -147,3 +147,55 @@ Se entra en `/admin` con email y contraseña. No hay registro público: el prime
 - **La configuración es una sola fila** (`Configuracion.actual`), garantizada también con un check en la base.
 - **«Sincronizar ahora» usa la URL guardada en Configuración** y llama al servicio `SincronizadorDeCripticos` del catálogo; el controlador no tiene lógica de sincronización.
 - **Reiniciar la tabla no borra nada**: guarda la fecha en `Configuracion.tabla_reiniciada_at` y la tabla de posiciones cuenta solo las partidas resueltas después.
+
+## Puntaje, rachas y críptico del día
+
+### Cómo se calcula el puntaje
+
+`CalculadorDePuntaje` (`app/services/calculador_de_puntaje.rb`) calcula los puntos de una partida resuelta. Lo llama `ProcesadorDeRespuesta` cuando el jugador acierta, y el resultado queda guardado en `partidas.puntos`.
+
+```
+puntos = base × tiempo × pistas × racha × críptico del día
+```
+
+| Factor | Cómo se calcula |
+|---|---|
+| Base | Puntos del tipo × multiplicador de la dificultad (se editan en el admin) |
+| Tiempo | 1 si resolvió dentro del tiempo de referencia (fácil 60 s, medio 180 s, avanzado 300 s). Si tardó más, referencia ÷ segundos, sin bajar de 0,25 |
+| Pistas | 1 − 0,20 por cada pista usada |
+| Racha | 1 + 0,05 por cada día de racha contando hoy, hasta 1,5 |
+| Críptico del día | 2 si era el críptico del día en la fecha en que se resolvió; si no, 1 |
+
+Se redondea al entero más cercano. Una partida resuelta da como mínimo 10 puntos y una rendida da 0.
+
+**Ejemplo del enunciado:** un anagrama medio (100 × 2 = 200), resuelto en 240 s (180 ÷ 240 = 0,75), con 1 pista (0,8) y 4 días de racha (1,2) da 200 × 0,75 × 0,8 × 1,2 = **144 puntos**. Está en `test/services/calculador_de_puntaje_test.rb`.
+
+### Rachas
+
+`CalculadorDeRacha` (`app/services/calculador_de_racha.rb`) cuenta los días seguidos en los que el jugador terminó al menos una partida:
+
+- `actual`: la racha de hoy. Si hoy todavía no jugó, la de ayer sigue viva hasta medianoche.
+- `contando_hoy`: la racha suponiendo que hoy juega. Es la que usa el puntaje.
+- `mejor`: la racha más larga que tuvo, aunque ya se haya cortado.
+
+Desde `Jugador` se usan como `racha_actual`, `mejor_racha` y `puntos_totales`. La pantalla **Mi racha** (`/mi-racha`) muestra los tres datos y avisa si todavía no jugó hoy.
+
+### Críptico del día
+
+Solo pueden salir como críptico del día los que tienen el flag `elegible_dia` y se pueden jugar (`Criptico.elegibles_del_dia`). Los crípticos nuevos arrancan sin marcar, y los seeds marcan todos los jugables si todavía no hay ninguno marcado.
+
+`CripticoDelDia` (`app/services/criptico_del_dia.rb`) ordena los elegibles por `id_fuente` y elige el de la posición `fecha.jd % cantidad`. Así, todos los jugadores ven el mismo críptico en la misma fecha, y al día siguiente pasa al próximo de la lista. Resolverlo vale el doble.
+
+### Compartir por WhatsApp
+
+Al terminar una partida aparece el botón «Compartir por WhatsApp». `TextoParaCompartir` (`app/services/texto_para_compartir.rb`) arma un mensaje con la dificultad, el tiempo, las pistas, los puntos y la racha, y lo manda a `https://wa.me/?text=...`. **El mensaje nunca incluye la respuesta ni el enunciado.**
+
+### Decisiones de diseño
+
+- **Los puntos se guardan en la partida al resolverla.** Si el admin cambia los puntos por tipo o los multiplicadores, las partidas ya resueltas no se recalculan.
+- **El tiempo lo mide el servidor** con `iniciado_at` y `resuelto_at` (`Partida#segundos_jugados`). Lo que muestra el reloj del navegador no influye en el puntaje.
+- **Rendirse también cuenta como día jugado** para la racha: el jugador jugó ese día aunque no lo haya resuelto.
+- **La racha se calcula con el historial de partidas** y no se guarda en una columna. Así nunca queda desactualizada. Usa la fecha de Argentina (`config.time_zone`), por lo que jugar a las 23:30 cuenta para ese día.
+- **El bonus de racha usa la racha contando hoy**, así todas las partidas del mismo día tienen el mismo bonus.
+- **El críptico del día depende solo de la fecha**, sin azar ni datos del jugador. Se ordena por `id_fuente`, que es el mismo en cualquier base, en vez de por `id`.
+- **No hay lógica de puntaje ni de racha en los controladores**: todo está en servicios con sus tests.

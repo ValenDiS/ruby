@@ -22,14 +22,18 @@ class Jugador < ApplicationRecord
     partidas.en_curso.order(:created_at, :id).first
   end
 
-  # TODO issue 3: suma de los puntos de las partidas resueltas.
+  # Los puntos ya quedan guardados en cada partida al resolverla;
+  # las rendidas valen 0, así que no suman.
   def puntos_totales
-    0
+    partidas.resueltas.sum(:puntos)
   end
 
-  # TODO issue 3: días seguidos jugando, contando hoy.
   def racha_actual
-    0
+    CalculadorDeRacha.new(self).actual
+  end
+
+  def mejor_racha
+    CalculadorDeRacha.new(self).mejor
   end
 
   private

@@ -5,6 +5,7 @@ Rails.application.routes.draw do
   scope module: :publico do
     resource :jugador, only: %i[ new create edit update ]
     resource :cambio_de_jugador, only: %i[ new create ], controller: "cambios_de_jugador"
+    resource :racha, only: :show, path: "mi-racha"
     resources :partidas, only: %i[ new create show ] do
       post :iniciar, on: :member
       post :responder, on: :member
