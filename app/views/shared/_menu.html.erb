@@ -12,7 +12,10 @@
         <li class="nav-item"><%= link_to "Jugar", new_partida_path, class: "nav-link" %></li>
         <li class="nav-item"><%= link_to "Mi racha", racha_path, class: "nav-link" %></li>
         <li class="nav-item"><span class="nav-link disabled" aria-disabled="true">Tabla de posiciones</span></li>
-        <li class="nav-item"><%= link_to "Cómo se juega", chatbot_path, class: "nav-link" %></li>
+        <li class="nav-item">
+          <%= link_to "Cómo se juega", chatbot_path, class: "nav-link",
+                      aria: { haspopup: "dialog", controls: "panel_chatbot" }, data: { action: "chatbot#abrir" } %>
+        </li>
       </ul>
     </div>
   </div>

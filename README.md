@@ -62,11 +62,11 @@ ruby bin\rails "cripticos:sincronizar[https://ecorrons.github.io/cryptics-api/v1
 $env:CRIPTICOS_URL = "http://localhost:8000/v1/cryptics.json"; ruby bin\rails db:seed
 ```
 
-La URL que se usa, en orden de prioridad:
+El botón «Sincronizar ahora» del admin usa siempre la URL guardada en **Configuración**. `db:seed` y la tarea rake usan, en orden de prioridad:
 
 1. El argumento de la tarea rake.
 2. La variable de entorno `CRIPTICOS_URL`.
-3. Por defecto, `https://ecorrons.github.io/cryptics-api/v1/cryptics.json`.
+3. La URL guardada en Configuración, que por defecto es `https://ecorrons.github.io/cryptics-api/v1/cryptics.json`.
 
 `db:seed` necesita internet porque va a la API real. Para trabajar sin conexión:
 1. Clonar `cryptics-api`.
