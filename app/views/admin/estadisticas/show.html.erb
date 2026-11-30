@@ -1,0 +1,77 @@
+<% content_for :title, "Estadísticas de juego" %>
+
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+  <h1 class="h3 mb-0">Estadísticas de juego</h1>
+  <%= form_with url: admin_estadisticas_path, method: :get, class: "d-flex align-items-end gap-2" do |form| %>
+    <div>
+      <%= form.label :dias, "Período", class: "form-label" %>
+      <%= form.select :dias, Admin::EstadisticasController::PERIODOS.map { |dias| [ "Últimos #{dias} días", dias ] },
+                      { selected: @dias }, class: "form-select" %>
+    </div>
+    <%= form.submit "Filtrar", name: nil, class: "btn btn-primary" %>
+  <% end %>
+</div>
+
+<% if @estadisticas.iniciadas.zero? %>
+  <p class="text-body-secondary">No hay partidas iniciadas en este período.</p>
+<% else %>
+  <div class="row row-cols-2 row-cols-lg-4 g-3 mb-4">
+    <% { "Iniciadas" => @estadisticas.iniciadas, "Resueltas" => @estadisticas.resueltas,
+         "Rendidas" => @estadisticas.rendidas, "En curso" => @estadisticas.en_curso }.each do |etiqueta, total| %>
+      <div class="col">
+        <dl class="border rounded p-3 mb-0">
+          <dt class="fw-normal text-body-secondary"><%= etiqueta %></dt>
+          <dd class="fs-3 fw-semibold mb-0"><%= total %></dd>
+        </dl>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <section class="col-12 col-xl-5" aria-labelledby="tipo-de-criptico">
+      <h2 class="h5" id="tipo-de-criptico">Partidas iniciadas por tipo</h2>
+      <ul class="list-unstyled">
+        <% @estadisticas.por_tipo.each do |tipo, iniciadas| %>
+          <li class="mb-2">
+            <div class="d-flex justify-content-between gap-2">
+              <span><%= t("cripticos.tipos.#{tipo}") %></span>
+              <span><%= iniciadas %></span>
+            </div>
+            <%= tag.meter class: "w-100", min: 0, max: @estadisticas.iniciadas, value: iniciadas, aria: { hidden: true } %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+
+    <section class="col-12 col-xl-7" aria-labelledby="resueltos-por-jugador">
+      <h2 class="h5" id="resueltos-por-jugador">Resolución por jugador</h2>
+      <p class="text-body-secondary">Porcentaje de partidas resueltas sobre las iniciadas en el período.</p>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th scope="col">Jugador</th>
+              <th scope="col" class="text-end">Iniciadas</th>
+              <th scope="col" class="text-end">Resueltas</th>
+              <th scope="col" class="text-end">% resuelto</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @estadisticas.por_jugador.each do |jugador| %>
+              <% porcentaje = jugador.porcentaje_resuelto %>
+              <tr>
+                <th scope="row"><%= jugador.nombre %></th>
+                <td class="text-end"><%= jugador.iniciadas %></td>
+                <td class="text-end"><%= jugador.resueltas %></td>
+                <td class="text-end">
+                  <%= number_to_percentage(porcentaje, precision: 1, strip_insignificant_zeros: true, format: "%n %") %>
+                  <%= tag.meter class: "d-block w-100", min: 0, max: 100, value: porcentaje, aria: { hidden: true } %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+<% end %>
