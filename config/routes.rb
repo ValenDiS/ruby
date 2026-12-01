@@ -6,6 +6,7 @@ Rails.application.routes.draw do
     resource :jugador, only: %i[ new create edit update ]
     resource :cambio_de_jugador, only: %i[ new create ], controller: "cambios_de_jugador"
     resource :racha, only: :show, path: "mi-racha"
+    get "tabla-de-posiciones", to: "posiciones#index", as: :tabla_de_posiciones
     resources :partidas, only: %i[ new create show ] do
       post :iniciar, on: :member
       post :responder, on: :member
@@ -17,6 +18,8 @@ Rails.application.routes.draw do
 
   namespace :admin do
     root "dashboard#show"
+    get "estadisticas", to: "estadisticas#show", as: :estadisticas
+    resources :nodos_chatbot, except: :show
     resources :users, only: %i[ index new create edit update ]
     resources :puntajes_por_tipo, only: %i[ index update ]
     resources :multiplicadores_dificultad, only: :update

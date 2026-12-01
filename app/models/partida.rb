@@ -1,6 +1,8 @@
 class Partida < ApplicationRecord
   MAXIMO_INTENTOS = 5
   MAXIMO_PISTAS = 4
+  # En SQLite, la diferencia entre dos julianday se expresa en días.
+  SEGUNDOS_RESOLVIENDO_SQL = "(julianday(resuelto_at) - julianday(iniciado_at)) * 86400".freeze
 
   belongs_to :jugador
   belongs_to :criptico

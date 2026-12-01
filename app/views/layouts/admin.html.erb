@@ -20,11 +20,13 @@
           </button>
 
           <div class="collapse navbar-collapse" id="menu-admin">
-            <ul class="navbar-nav me-auto">
+            <ul class="navbar-nav flex-wrap me-auto">
               <li class="nav-item"><%= link_to "Inicio", admin_root_path, class: "nav-link" %></li>
               <li class="nav-item"><%= link_to "Puntajes", admin_puntajes_por_tipo_path, class: "nav-link" %></li>
               <% if Current.user.admin? %>
                 <li class="nav-item"><%= link_to "Crípticos", admin_cripticos_path, class: "nav-link" %></li>
+                <li class="nav-item"><%= link_to "Estadísticas", admin_estadisticas_path, class: "nav-link" %></li>
+                <li class="nav-item"><%= link_to "Chatbot", admin_nodos_chatbot_path, class: "nav-link" %></li>
                 <li class="nav-item"><%= link_to "Sincronización", admin_sincronizaciones_path, class: "nav-link" %></li>
                 <li class="nav-item"><%= link_to "Jugadores", admin_jugadores_path, class: "nav-link" %></li>
                 <li class="nav-item"><%= link_to "Configuración", edit_admin_configuracion_path, class: "nav-link" %></li>

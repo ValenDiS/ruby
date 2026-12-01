@@ -1,0 +1,56 @@
+<% content_for :title, "Tabla de posiciones | Rubípticos" %>
+
+<main class="container py-4">
+  <h1 class="mb-3">Tabla de posiciones</h1>
+
+  <nav aria-label="Clasificaciones" class="nav nav-tabs mb-3">
+    <% TablaDePosiciones::PESTANAS.each do |pestana| %>
+      <%= link_to t("posiciones.pestanas.#{pestana}"),
+                  tabla_de_posiciones_path(pestana: pestana, dificultad: (@dificultad unless pestana == "rachas")),
+                  class: class_names("nav-link", active: pestana == @pestana),
+                  aria: { current: ("page" if pestana == @pestana) } %>
+    <% end %>
+  </nav>
+
+  <% unless @pestana == "rachas" %>
+    <%= form_with url: tabla_de_posiciones_path, method: :get, class: "d-flex flex-wrap align-items-end gap-2 mb-3" do |form| %>
+      <%= form.hidden_field :pestana, value: @pestana %>
+      <div>
+        <%= form.label :dificultad, "Dificultad", class: "form-label" %>
+        <%= form.select :dificultad, Criptico::DIFICULTADES.map { |d| [ t("cripticos.dificultades.#{d}"), d ] },
+                        { include_blank: "Todas", selected: @dificultad }, class: "form-select" %>
+      </div>
+      <%= form.submit "Filtrar", name: nil, class: "btn btn-outline-primary" %>
+    <% end %>
+  <% end %>
+
+  <% if @tabla.top.empty? %>
+    <p class="text-body-secondary"><%= @pestana == "rachas" ? "Todavía no hay rachas activas." : "No hay crípticos resueltos para esta selección." %></p>
+  <% else %>
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Resultados de la clasificación">
+      <table class="table align-middle">
+        <caption class="caption-top">Top <%= TablaDePosiciones::LIMITE %> · <%= t("posiciones.pestanas.#{@pestana}") %></caption>
+        <thead>
+          <tr>
+            <th scope="col">Posición</th>
+            <th scope="col">Nombre</th>
+            <th scope="col" class="text-end">Puntos</th>
+            <th scope="col" class="text-end">Resueltos</th>
+            <th scope="col" class="text-end">Tiempo promedio</th>
+            <th scope="col" class="text-end">Resueltos sin pistas</th>
+            <th scope="col" class="text-end">Racha actual</th>
+            <th scope="col" class="text-end">Mejor racha</th>
+          </tr>
+        </thead>
+        <tbody>
+          <%= render partial: "fila", collection: @tabla.top %>
+        </tbody>
+        <% if @tabla.fila_jugador && @tabla.fila_jugador.posicion > TablaDePosiciones::LIMITE %>
+          <tfoot class="table-group-divider">
+            <%= render "fila", fila: @tabla.fila_jugador %>
+          </tfoot>
+        <% end %>
+      </table>
+    </div>
+  <% end %>
+</main>

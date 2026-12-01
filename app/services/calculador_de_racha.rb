@@ -6,9 +6,27 @@
 #   CalculadorDeRacha.new(jugador).contando_hoy  # => 5 (si hoy todavía no jugó)
 #   CalculadorDeRacha.new(jugador).mejor         # => 7
 class CalculadorDeRacha
-  def initialize(jugador, hoy: Date.current)
+  def initialize(jugador, hoy: Date.current, dias_jugados: nil)
     @jugador = jugador
     @hoy = hoy
+    @dias_jugados = dias_jugados
+  end
+
+  # Carga los días en conjunto para que la tabla use las mismas reglas que «Mi racha».
+  def self.para_jugadores(jugadores, hoy: Date.current)
+    dias = dias_por_jugador(jugadores.map(&:id))
+    jugadores.to_h do |jugador|
+      [ jugador.id, new(jugador, hoy: hoy, dias_jugados: dias[jugador.id]) ]
+    end
+  end
+
+  def self.dias_por_jugador(ids)
+    partidas = Partida.where(jugador_id: ids)
+    dias = Hash.new { |por_jugador, id| por_jugador[id] = Set.new }
+    partidas.resueltas.or(partidas.rendidas).pluck(:jugador_id, :resuelto_at, :rendido_at).each do |id, resuelto, rendido|
+      dias[id] << (resuelto || rendido).to_date
+    end
+    dias
   end
 
   # Días seguidos hasta hoy. Si hoy todavía no jugó, la racha de ayer sigue viva
@@ -47,9 +65,6 @@ class CalculadorDeRacha
     end
 
     def dias_jugados
-      @dias_jugados ||= @jugador.partidas.resueltas.or(@jugador.partidas.rendidas)
-                                .pluck(:resuelto_at, :rendido_at)
-                                .map { |resuelto, rendido| (resuelto || rendido).to_date }
-                                .to_set
+      @dias_jugados ||= self.class.dias_por_jugador(@jugador.id)[@jugador.id]
     end
 end
