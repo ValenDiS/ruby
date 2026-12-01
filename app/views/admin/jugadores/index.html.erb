@@ -24,11 +24,12 @@
       </tr>
     </thead>
     <tbody>
-      <% @jugadores.each do |jugador| %>
+      <% @filas.each do |fila| %>
+        <% jugador = fila.jugador %>
         <tr>
           <td><%= jugador.nombre %></td>
-          <td><%= jugador.puntos_totales %></td>
-          <td><%= jugador.racha_actual %></td>
+          <td><%= fila.puntos %></td>
+          <td><%= fila.racha %></td>
           <td>
             <% if jugador.bloqueado? %>
               <span class="badge text-bg-danger">Bloqueado</span>
@@ -47,6 +48,6 @@
   </table>
 </div>
 
-<% if @jugadores.empty? %>
+<% if @filas.empty? %>
   <p>Todavía no hay jugadores.</p>
 <% end %>
