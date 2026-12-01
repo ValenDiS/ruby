@@ -124,7 +124,14 @@ estadisticas[criptico.id].porcentaje_resuelto # => 66.7
 
 Se entra en `/admin` con email y contraseña. No hay registro público: el primer admin lo crea `bin/rails db:setup` (o `bin/rails db:seed`).
 
-**Admin de prueba:** `admin@rubipticos.com` / `admin1234`. Se pueden cambiar con las variables de entorno `ADMIN_EMAIL` y `ADMIN_PASSWORD` al correr los seeds.
+**Usuarios de prueba** (los crean los seeds):
+
+| Rol | Email | Contraseña |
+|---|---|---|
+| Administrador | `admin@rubipticos.com` | `admin1234` |
+| Editor de puntajes | `editor@rubipticos.com` | `editor1234` |
+
+Las credenciales del admin se pueden cambiar con las variables de entorno `ADMIN_EMAIL` y `ADMIN_PASSWORD` al correr los seeds. Con el editor se puede probar que solo entra a *Puntajes* y que el resto del backend lo rechaza.
 
 ### Qué puede hacer cada rol
 

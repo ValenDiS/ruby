@@ -12,6 +12,12 @@ end
 
 puts "Admin: #{admin_email}"
 
+# Editor de puntajes de prueba, para ver qué secciones del backend le quedan bloqueadas.
+User.find_or_create_by!(email_address: "editor@rubipticos.com") do |user|
+  user.password = "editor1234"
+  user.rol = :editor_puntajes
+end
+
 # Configuración general (URL de la fuente y texto de bienvenida) con sus valores por defecto.
 Configuracion.actual
 
