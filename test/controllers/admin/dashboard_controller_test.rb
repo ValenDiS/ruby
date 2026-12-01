@@ -6,15 +6,27 @@ class Admin::DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_path
   end
 
-  test "el admin entra al panel" do
+  test "el admin ve el resumen y los accesos a todas las secciones" do
     sign_in_as(users(:admin))
+
     get admin_root_path
+
     assert_response :success
+    assert_select "main a[href=?]", admin_cripticos_path
+    assert_select "main a[href=?]", admin_jugadores_path
+    assert_select "main a[href=?]", admin_sincronizaciones_path
+    assert_select "main a[href=?]", admin_puntajes_por_tipo_path
+    assert_select ".card", text: /Críptico del día: cr-001/
   end
 
-  test "el editor de puntajes entra al panel" do
+  test "el editor de puntajes solo ve el acceso a puntajes" do
     sign_in_as(users(:editor))
+
     get admin_root_path
+
     assert_response :success
+    assert_select "main a[href=?]", admin_puntajes_por_tipo_path
+    assert_select "main a[href=?]", admin_cripticos_path, count: 0
+    assert_select "main a[href=?]", admin_jugadores_path, count: 0
   end
 end
