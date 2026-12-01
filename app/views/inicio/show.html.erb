@@ -3,7 +3,7 @@
   <% if notice %>
     <p class="alert alert-success" role="status"><%= notice %></p>
   <% end %>
-  <p>Descubrí qué palabra esconde cada acertijo.</p>
+  <p class="lead"><%= Configuracion.actual.texto_bienvenida %></p>
   <% if jugador_actual %>
     <p>Hola, <strong><%= jugador_actual.nombre %></strong>.</p>
     <% if jugador_actual.bloqueado? %>
