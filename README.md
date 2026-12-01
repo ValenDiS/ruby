@@ -2,6 +2,45 @@
 
 Sitio para jugar crípticos en español, hecho en Ruby on Rails 8.1 (TFI de TTPS opción Ruby, cursada 2026).
 
+## Cómo levantar el proyecto
+
+### Requisitos
+
+- Ruby 3.3.14 (la versión de `.ruby-version`), instalado con rbenv, asdf o mise.
+- Node.js 22 y Yarn 1, para compilar el CSS de Bootstrap.
+- SQLite 3 (Rails lo usa por defecto, no hace falta configurar nada).
+- Conexión a internet para la carga inicial del catálogo (ver «Catálogo de crípticos y sincronización»).
+
+### Linux, macOS o WSL
+
+```bash
+bundle install
+yarn install
+bin/rails db:setup   # crea la base, sincroniza el catálogo y crea los usuarios de prueba
+bin/dev              # levanta el servidor y recompila el CSS al guardar
+```
+
+### Windows (PowerShell)
+
+Recomendamos usar WSL y seguir los pasos de arriba. Con Ruby instalado directamente en Windows ([RubyInstaller](https://rubyinstaller.org/)):
+
+```powershell
+bundle install
+yarn install
+ruby bin\rails db:setup
+yarn build:css
+ruby bin\rails server
+```
+
+En los dos casos el sitio queda en <http://localhost:3000> y el backend en <http://localhost:3000/admin> (usuarios de prueba en «Backend de administración»).
+
+### Tests
+
+```bash
+bin/rails test          # tests de modelos, servicios y controladores
+bin/rails test:system   # tests de sistema (necesitan Chrome)
+```
+
 ## Catálogo de crípticos y sincronización
 
 El catálogo se trae de la API JSON de la cátedra ([ecorrons/cryptics-api](https://github.com/ecorrons/cryptics-api)) **por HTTP** y se guarda en la base. El juego siempre lee los crípticos de la base: la API solo se consulta al sincronizar.
@@ -137,11 +176,14 @@ Las credenciales del admin se pueden cambiar con las variables de entorno `ADMIN
 
 | Sección | Administrador | Editor de puntajes |
 |---|---|---|
+| Inicio (resumen y accesos directos según el rol) | ✅ | ✅ (solo Puntajes) |
 | Puntajes (puntos por tipo y multiplicadores) | ✅ | ✅ |
-| Crípticos (listado con filtros, activar/desactivar) | ✅ | ❌ |
+| Crípticos (listado con filtros y estadísticas, activar/desactivar, elegir los del críptico del día) | ✅ | ❌ |
+| Estadísticas de juego | ✅ | ❌ |
+| Chatbot (nodos y opciones de la guía) | ✅ | ❌ |
 | Configuración (URL de la fuente, texto de bienvenida) | ✅ | ❌ |
 | Sincronización («Sincronizar ahora», historial e informe) | ✅ | ❌ |
-| Jugadores (bloquear nombres, reiniciar la tabla) | ✅ | ❌ |
+| Jugadores (listado por puntos con racha, bloquear nombres, reiniciar la tabla) | ✅ | ❌ |
 | Usuarios del backend (alta, edición, rol, desactivar) | ✅ | ❌ |
 
 ### Decisiones de diseño
@@ -154,6 +196,8 @@ Las credenciales del admin se pueden cambiar con las variables de entorno `ADMIN
 - **La configuración es una sola fila** (`Configuracion.actual`), garantizada también con un check en la base.
 - **«Sincronizar ahora» usa la URL guardada en Configuración** y llama al servicio `SincronizadorDeCripticos` del catálogo; el controlador no tiene lógica de sincronización.
 - **Reiniciar la tabla no borra nada**: guarda la fecha en `Configuracion.tabla_reiniciada_at` y la tabla de posiciones cuenta solo las partidas resueltas después.
+- **El admin elige qué crípticos pueden salir como críptico del día** (flag `elegible_dia`) desde el listado de crípticos, que además marca cuál toca hoy.
+- **Las consultas del admin van en `app/queries`** (`ListadoDeJugadores`, `ResumenDelAdmin`) y en servicios (`FiltroDeCripticos`). El listado de jugadores calcula puntos y rachas de todos juntos, sin una consulta por jugador.
 
 ## Puntaje, rachas y críptico del día
 
