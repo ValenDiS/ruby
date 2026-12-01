@@ -1,6 +1,6 @@
 class Admin::JugadoresController < Admin::BaseController
   def index
-    @jugadores = Jugador.order(:nombre)
+    @filas = ListadoDeJugadores.new.call
     @tabla_reiniciada_at = Configuracion.actual.tabla_reiniciada_at
   end
 

@@ -6,6 +6,8 @@ class Admin::JugadoresControllerTest < ActionDispatch::IntegrationTest
 
     get admin_jugadores_path
     assert_response :success
+    assert_select "tbody tr:first-child td", text: "Pedrito"
+    assert_select "tbody tr:first-child td", text: "80"
 
     patch admin_jugador_path(jugadores(:pedrito)), params: { jugador: { bloqueado: true } }
     assert_redirected_to admin_jugadores_path

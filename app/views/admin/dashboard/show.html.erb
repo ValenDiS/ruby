@@ -1,2 +1,66 @@
 <h1 class="h3">Panel de administración</h1>
-<p>Hola, <%= Current.user.email_address %>.</p>
+<p class="text-body-secondary">
+  Hola, <%= Current.user.email_address %> (<%= User.human_attribute_name("rol.#{Current.user.rol}") %>).
+</p>
+
+<div class="row g-3">
+  <% if @resumen %>
+    <div class="col-12 col-md-6 col-lg-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h6 text-body-secondary">Crípticos</h2>
+          <p class="fs-3 mb-1"><%= @resumen.cripticos_jugables %> activos</p>
+          <p class="mb-0">
+            <% if (de_hoy = @resumen.criptico_de_hoy) %>
+              Críptico del día: <strong><%= de_hoy.id_fuente %></strong>
+              (<%= @resumen.cripticos_elegibles_del_dia %> elegibles).
+            <% else %>
+              Hoy no hay críptico del día.
+            <% end %>
+          </p>
+        </div>
+        <div class="card-footer"><%= link_to "Ver crípticos", admin_cripticos_path %></div>
+      </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-lg-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h6 text-body-secondary">Jugadores</h2>
+          <p class="fs-3 mb-1"><%= @resumen.jugadores %></p>
+          <p class="mb-0">
+            <%= @resumen.jugadores_bloqueados %> bloqueados ·
+            <%= @resumen.partidas_resueltas_hoy %> partidas resueltas hoy
+          </p>
+        </div>
+        <div class="card-footer"><%= link_to "Ver jugadores", admin_jugadores_path %></div>
+      </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-lg-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h6 text-body-secondary">Última sincronización</h2>
+          <% if (sincronizacion = @resumen.ultima_sincronizacion) %>
+            <p class="mb-1"><%= render "admin/sincronizaciones/estado", sincronizacion: sincronizacion %>
+              <%= l(sincronizacion.fecha, format: :short) %></p>
+            <p class="mb-0"><%= sincronizacion.resumen %></p>
+          <% else %>
+            <p class="mb-0">Todavía no se sincronizó el catálogo.</p>
+          <% end %>
+        </div>
+        <div class="card-footer"><%= link_to "Ir a sincronización", admin_sincronizaciones_path %></div>
+      </div>
+    </div>
+  <% end %>
+
+  <div class="col-12 col-md-6 col-lg-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <h2 class="h6 text-body-secondary">Puntajes</h2>
+        <p class="mb-0">Puntos por tipo de críptico y multiplicadores por dificultad.</p>
+      </div>
+      <div class="card-footer"><%= link_to "Editar puntajes", admin_puntajes_por_tipo_path %></div>
+    </div>
+  </div>
+</div>

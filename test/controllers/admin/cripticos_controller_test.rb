@@ -6,10 +6,10 @@ class Admin::CripticosControllerTest < ActionDispatch::IntegrationTest
 
     get admin_cripticos_path, params: { dificultad: "medio" }
     assert_response :success
-    assert_not_includes response.body, cripticos(:mate).id_fuente
+    assert_select "td", text: cripticos(:mate).id_fuente, count: 0
 
     get admin_cripticos_path, params: { dificultad: "facil" }
-    assert_includes response.body, cripticos(:mate).id_fuente
+    assert_select "td", text: cripticos(:mate).id_fuente, count: 1
   end
 
   test "el listado muestra las estadísticas de juego de cada críptico" do
@@ -23,6 +23,24 @@ class Admin::CripticosControllerTest < ActionDispatch::IntegrationTest
       assert_select "td", "50,0 %"
       assert_select "td", "60 s"
     end
+  end
+
+  test "el admin marca y quita crípticos elegibles para el críptico del día" do
+    sign_in_as(users(:admin))
+
+    patch admin_criptico_path(cripticos(:mate)), params: { criptico: { elegible_dia: false } }
+    assert_redirected_to admin_cripticos_path
+    assert_not cripticos(:mate).reload.elegible_dia?
+
+    get admin_cripticos_path
+    assert_includes response.body, "Hoy no hay críptico del día"
+
+    patch admin_criptico_path(cripticos(:mate)), params: { criptico: { elegible_dia: true } }
+    assert cripticos(:mate).reload.elegible_dia?
+    assert_equal cripticos(:mate), CripticoDelDia.new.criptico
+
+    get admin_cripticos_path
+    assert_select "span.badge", "Hoy"
   end
 
   test "el admin desactiva y activa un críptico" do
@@ -44,5 +62,8 @@ class Admin::CripticosControllerTest < ActionDispatch::IntegrationTest
 
     patch admin_criptico_path(cripticos(:mate)), params: { criptico: { activo: false } }
     assert cripticos(:mate).reload.activo?
+
+    patch admin_criptico_path(cripticos(:mate)), params: { criptico: { elegible_dia: false } }
+    assert cripticos(:mate).reload.elegible_dia?
   end
 end
