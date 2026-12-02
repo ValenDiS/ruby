@@ -199,6 +199,71 @@ Las credenciales del admin se pueden cambiar con las variables de entorno `ADMIN
 - **El admin elige qué crípticos pueden salir como críptico del día** (flag `elegible_dia`) desde el listado de crípticos, que además marca cuál toca hoy.
 - **Las consultas del admin van en `app/queries`** (`ListadoDeJugadores`, `ResumenDelAdmin`) y en servicios (`FiltroDeCripticos`). El listado de jugadores calcula puntos y rachas de todos juntos, sin una consulta por jugador.
 
+## Identidad del jugador y partidas
+
+El sitio público no necesita login. Antes de jugar se elige un nombre de 3 a 20 caracteres,
+único sin distinguir mayúsculas y sin espacios en los extremos. El navegador recuerda al
+jugador mediante una cookie firmada con su token. Cambiar el nombre conserva el historial;
+«Empezar como otro jugador» pide confirmación, crea una identidad nueva e invalida la anterior.
+
+### Flujo de juego
+
+1. Elegir dificultad asigna un críptico activo al azar que ese jugador todavía no haya jugado.
+2. El enunciado se muestra y el tiempo comienza recién al presionar **Jugar**.
+3. Volver a jugar retoma la partida abierta, con sus intentos, pistas y tiempo originales.
+4. Hay hasta cinco intentos. El servidor compara respuestas sin tildes, espacios, signos ni
+   diferencias de mayúsculas; conserva la diferencia entre Ñ y N.
+5. Acertar guarda la resolución y los puntos calculados por `CalculadorDePuntaje`.
+   Rendirse guarda cero puntos. Ambos cierres muestran la respuesta y la explicación.
+
+### Las cuatro pistas
+
+Las pistas son acumulativas y se piden en este orden:
+
+| Nivel | Qué revela | Factor de pistas |
+|---|---|---|
+| 0 | Sin pistas | 1 |
+| 1 | Tipo de críptico | 0,8 |
+| 2 | Definiciones resaltadas en el enunciado | 0,6 |
+| 3 | Indicadores y material resaltados, además de las definiciones | 0,4 |
+| 4 | Texto de ayuda | 0,2 |
+
+Si un críptico no tiene indicador, material o ayuda adicional, el nivel correspondiente lo
+informa. Una doble definición resalta ambos fragmentos. Las pistas quedan guardadas en
+`partidas.pistas_usadas`; cerrar la pestaña no las reinicia.
+
+### Cómo está organizado
+
+- **Ruta y controlador:** `POST /partidas/:id/pedir_pista` recibe el pedido. El controlador
+  identifica al jugador y su partida, y elige la respuesta HTML o Turbo Stream.
+- **Servicio:** `SolicitudDePista` verifica el estado y guarda únicamente la siguiente pista.
+  Bloquea primero el jugador y después la partida, como el resto de las acciones del juego.
+- **Pedidos repetidos:** el formulario envía `pistas_previas`. Si ya se consumió una pista
+  desde ese estado, el servidor informa el cambio y devuelve el contador actualizado sin
+  consumir otra. El cliente no puede elegir una pista futura ni fijar `pistas_usadas`.
+- **Presentación:** un helper resalta los fragmentos revelados, escapando el texto y
+  conservando las categorías cuando se superponen. El parcial muestra solo los niveles
+  guardados; no precarga pistas futuras, respuesta ni explicación.
+- **Turbo y Stimulus:** Turbo reemplaza únicamente el bloque de enunciado y pistas. El reloj
+  de Stimulus y la respuesta que se está escribiendo quedan fuera de ese reemplazo.
+  Sin Turbo, el mismo formulario funciona con HTML. El tiempo oficial siempre sale del servidor.
+
+Pedir pistas no consume intentos ni reinicia el reloj. La operación se rechaza antes de
+Jugar, en partidas ajenas, con una identidad retirada o bloqueada y después de terminar.
+Se usa la columna y las restricciones existentes; no hace falta una migración.
+
+### Verificación del juego
+
+```bash
+bin/rails test
+bin/rails test:system test/system/pistas_de_partida_test.rb
+```
+
+Las pruebas de pistas cubren el orden, el límite, pedidos repetidos, permisos, el resaltado
+seguro y la persistencia. La integración usa el calculador real para verificar el ejemplo
+de 144 puntos. La prueba de sistema recorre el juego en Chrome y verifica que pedir una
+pista conserve el elemento del reloj y la respuesta que se está escribiendo.
+
 ## Puntaje, rachas y críptico del día
 
 ### Cómo se calcula el puntaje
