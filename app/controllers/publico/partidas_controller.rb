@@ -2,7 +2,7 @@ class Publico::PartidasController < Publico::BaseController
   before_action :evitar_cache
   before_action :requerir_jugador
   before_action :requerir_jugador_habilitado
-  before_action :buscar_partida, only: %i[ show iniciar responder rendirse ]
+  before_action :buscar_partida, only: %i[ show iniciar responder pedir_pista rendirse ]
 
   def new
     abierta = jugador_actual.partida_abierta
@@ -54,7 +54,37 @@ class Publico::PartidasController < Publico::BaseController
     mostrar_resultado(resultado)
   end
 
+  def pedir_pista
+    contador = params[:pistas_previas]
+    previas = contador.to_i if contador.is_a?(String) && contador.match?(/\A[0-3]\z/)
+    resultado = SolicitudDePista.call(jugador: jugador_actual, partida: @partida, pistas_previas: previas)
+
+    case resultado.estado
+    when :pista_revelada
+      responder_pedido_de_pista(:ok)
+    when :sin_pistas, :pistas_desactualizadas
+      @error_pistas = t("juego.errores.#{resultado.estado}")
+      estado = resultado.estado == :sin_pistas ? :unprocessable_entity : :conflict
+      responder_pedido_de_pista(estado)
+    else
+      mostrar_resultado(resultado)
+    end
+  end
+
   private
+    def responder_pedido_de_pista(estado)
+      respond_to do |formato|
+        formato.turbo_stream { render :pedir_pista, status: estado }
+        formato.html do
+          if estado == :ok
+            redirect_to partida_path(@partida), status: :see_other
+          else
+            render :show, status: estado
+          end
+        end
+      end
+    end
+
     def mostrar_resultado(resultado)
       case resultado.estado
       when :iniciada, :retomada, :terminada, :resuelta, :rendida

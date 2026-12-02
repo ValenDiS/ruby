@@ -1,0 +1,3 @@
+<%= turbo_stream.replace dom_id(@partida, :pistas) do %>
+  <%= render "pistas", partida: @partida %>
+<% end %>

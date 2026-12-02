@@ -10,6 +10,7 @@ Rails.application.routes.draw do
     resources :partidas, only: %i[ new create show ] do
       post :iniciar, on: :member
       post :responder, on: :member
+      post :pedir_pista, on: :member
       post :rendirse, on: :member
     end
   end
