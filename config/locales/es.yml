@@ -12,6 +12,8 @@ es:
     errores:
       dificultad_invalida: Elegí una dificultad válida.
       sin_disponibles: No hay crípticos disponibles para esa dificultad. Probá con otra.
+      sin_criptico_del_dia: Hoy no hay críptico del día. Volvé mañana.
+      otra_en_curso: Tenés otra partida sin terminar. Terminala o rendite antes de jugar el críptico del día.
       incorrecta: Esa respuesta no es correcta. Podés volver a intentarlo si te quedan intentos.
       respuesta_invalida: Escribí una respuesta que contenga letras. No se consumió ningún intento.
       sin_iniciar: Primero presioná Jugar para empezar la partida.

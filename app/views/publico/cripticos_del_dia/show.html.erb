@@ -1,0 +1,35 @@
+<% content_for :title, "Críptico del día | Rubípticos" %>
+
+<main class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+      <h1>Críptico del día</h1>
+      <p>Es el mismo para todos los jugadores y cambia a medianoche. Resolverlo vale el doble de puntos.</p>
+
+      <% if alert %>
+        <p class="alert alert-warning" role="alert"><%= alert %></p>
+      <% end %>
+
+      <% if @criptico.nil? %>
+        <p class="alert alert-info" role="status">Hoy no hay críptico del día. Volvé mañana.</p>
+      <% else %>
+        <div class="card mb-3">
+          <div class="card-body">
+            <p class="mb-1">Dificultad: <strong id="dificultad-del-dia"><%= t("juego.dificultades.#{@criptico.dificultad}") %></strong></p>
+            <p class="mb-0">Tipo: <strong><%= t("cripticos.tipos.#{@criptico.tipo}") %></strong></p>
+          </div>
+        </div>
+
+        <% if @partida&.terminada? %>
+          <p class="alert alert-success" role="status">
+            Ya jugaste este críptico<%= @partida.resuelta? ? " y sumaste #{@partida.puntos} puntos" : "" %>. Mañana hay otro.
+          </p>
+          <%= link_to "Ver el resultado", partida_path(@partida), class: "btn btn-outline-primary" %>
+        <% else %>
+          <%= button_to @partida ? "Seguir jugando" : "Jugar el críptico del día", criptico_del_dia_path,
+                        class: "btn btn-primary btn-lg", data: { turbo_submits_with: "Buscando…" } %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</main>
