@@ -10,6 +10,7 @@
       <p class="alert alert-warning" role="alert">Tu nombre está bloqueado por la administración.</p>
     <% end %>
     <div class="d-flex flex-wrap gap-2">
+      <%= link_to "Jugar el críptico del día", criptico_del_dia_path, class: "btn btn-primary" %>
       <%= link_to "Cambiar nombre", edit_jugador_path, class: "btn btn-outline-primary" %>
       <%= link_to "Empezar como otro jugador", new_cambio_de_jugador_path, class: "btn btn-outline-danger" %>
     </div>
