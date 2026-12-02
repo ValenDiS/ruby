@@ -1,0 +1,40 @@
+<section id="<%= dom_id(partida, :pistas) %>" aria-label="Enunciado y pistas" aria-live="polite">
+  <p class="fs-4" id="enunciado-criptico"><%= enunciado_con_pistas(partida) %> <%= partida.criptico.enumeracion %></p>
+
+  <% if @error_pistas %>
+    <p class="alert alert-warning" role="alert"><%= @error_pistas %></p>
+  <% end %>
+
+  <h2 class="h5">Pistas usadas: <%= partida.pistas_usadas %> de <%= Partida::MAXIMO_PISTAS %></h2>
+  <p class="text-body-secondary">Cada pista reduce un 20 % el factor de pistas del puntaje.</p>
+
+  <% if partida.pistas_usadas >= 1 %>
+    <p>Tipo: <strong><%= t("cripticos.tipos.#{partida.criptico.tipo}") %></strong></p>
+  <% end %>
+  <% if partida.pistas_usadas >= 2 %>
+    <p class="d-flex flex-wrap gap-2" aria-label="Referencias del resaltado">
+      <span class="bg-warning-subtle px-2">Definición</span>
+      <% if partida.pistas_usadas >= 3 %>
+        <span class="bg-info-subtle px-2">Indicador</span>
+        <span class="bg-success-subtle px-2">Material</span>
+      <% end %>
+    </p>
+  <% end %>
+  <% if partida.pistas_usadas >= 3 %>
+    <% if partida.criptico.indicadores.empty? %>
+      <p>Este críptico no tiene indicador para resaltar.</p>
+    <% end %>
+    <% if partida.criptico.material.empty? %>
+      <p>Este críptico no tiene material para resaltar.</p>
+    <% end %>
+  <% end %>
+  <% if partida.pistas_usadas >= 4 %>
+    <p><strong>Ayuda:</strong> <%= partida.criptico.ayuda.presence || "Este críptico no tiene ayuda adicional." %></p>
+  <% else %>
+    <%= form_with url: pedir_pista_partida_path(partida), data: { turbo_stream: true } do |form| %>
+      <%= form.hidden_field :pistas_previas, value: partida.pistas_usadas %>
+      <%= form.submit "Pedir pista", class: "btn btn-outline-secondary mb-3",
+                      data: { turbo_submits_with: "Buscando pista…" } %>
+    <% end %>
+  <% end %>
+</section>

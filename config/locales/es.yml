@@ -17,6 +17,8 @@ es:
       sin_iniciar: Primero presioná Jugar para empezar la partida.
       desactualizada: La partida cambió desde que abriste el formulario. Revisá los intentos restantes y volvé a responder.
       puntaje_no_disponible: No pudimos finalizar la partida. Probá de nuevo más tarde. Tu intento no se consumió.
+      sin_pistas: Ya usaste las cuatro pistas de esta partida.
+      pistas_desactualizadas: Las pistas cambiaron desde que abriste el formulario. Revisá las pistas reveladas antes de pedir otra.
   activerecord:
     models:
       criptico:

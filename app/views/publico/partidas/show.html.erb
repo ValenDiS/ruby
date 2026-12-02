@@ -26,7 +26,7 @@
         </div>
       <% elsif @partida.iniciada? %>
         <h1>Resolvé el críptico</h1>
-        <p class="fs-4" id="enunciado-criptico"><%= @partida.criptico.enunciado %> <%= @partida.criptico.enumeracion %></p>
+        <%= render "pistas", partida: @partida %>
 
         <% segundos = @partida.segundos_transcurridos %>
         <div data-controller="cronometro" data-cronometro-transcurrido-value="<%= segundos %>">
