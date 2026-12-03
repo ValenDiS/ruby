@@ -14,7 +14,8 @@
         <li class="nav-item"><%= link_to "Tabla de posiciones", tabla_de_posiciones_path, class: "nav-link" %></li>
         <li class="nav-item">
           <%= link_to "Cómo se juega", chatbot_path, class: "nav-link",
-                      aria: { haspopup: "dialog", controls: "panel_chatbot" }, data: { action: "chatbot#abrir" } %>
+                      aria: { haspopup: "dialog", controls: "panel_chatbot" },
+                      data: { action: "chatbot#abrir", turbo_prefetch: false } %>
         </li>
       </ul>
     </div>
