@@ -298,9 +298,16 @@ Desde `Jugador` se usan como `racha_actual`, `mejor_racha` y `puntos_totales`. L
 
 ### Críptico del día
 
-Solo pueden salir como críptico del día los que tienen el flag `elegible_dia` y se pueden jugar (`Criptico.elegibles_del_dia`). Los crípticos nuevos arrancan sin marcar, y los seeds marcan todos los jugables si todavía no hay ninguno marcado.
+Solo pueden salir como críptico del día los que tienen el flag `elegible_dia` y se pueden jugar (`Criptico.elegibles_del_dia`). El admin los marca desde el listado de crípticos. Los crípticos nuevos arrancan sin marcar, y los seeds marcan todos los jugables si todavía no hay ninguno marcado.
 
 `CripticoDelDia` (`app/services/criptico_del_dia.rb`) ordena los elegibles por `id_fuente` y elige el de la posición `fecha.jd % cantidad`. Así, todos los jugadores ven el mismo críptico en la misma fecha, y al día siguiente pasa al próximo de la lista. Resolverlo vale el doble.
+
+Se juega desde la página **Críptico del día** (`/criptico-del-dia`), que está en el menú y en el inicio. Muestra la dificultad y el tipo, nunca el enunciado. El botón «Jugar el críptico del día» usa `AsignadorDelCripticoDelDia`:
+
+- si el jugador todavía no lo jugó, crea la partida con ese críptico y sigue el flujo normal (Jugar, responder, pistas);
+- si ya lo había empezado, lo retoma;
+- si ya lo jugó (aunque le haya tocado otro día al azar), no le da otro, porque cada críptico se juega una sola vez;
+- si tiene otra partida abierta, le pide terminarla primero.
 
 ### Compartir por WhatsApp
 
