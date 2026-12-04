@@ -1,11 +1,12 @@
 require "test_helper"
 
 class ResumenDelAdminTest < ActiveSupport::TestCase
-  # Fixtures: 1 críptico jugable y elegible (mate), 2 jugadores (1 bloqueado), 1 partida resuelta hoy.
+  # Fixtures: 2 crípticos jugables (mate y toro, reservado para el día), 2 jugadores (1 bloqueado),
+  # 1 partida resuelta hoy.
   setup { @resumen = ResumenDelAdmin.new }
 
   test "cuenta crípticos, jugadores y partidas de hoy" do
-    assert_equal 1, @resumen.cripticos_jugables
+    assert_equal 2, @resumen.cripticos_jugables
     assert_equal 1, @resumen.cripticos_elegibles_del_dia
     assert_equal 2, @resumen.jugadores
     assert_equal 1, @resumen.jugadores_bloqueados
@@ -19,7 +20,7 @@ class ResumenDelAdminTest < ActiveSupport::TestCase
   end
 
   test "devuelve el críptico del día y la última sincronización" do
-    assert_equal cripticos(:mate), @resumen.criptico_de_hoy
+    assert_equal cripticos(:toro), @resumen.criptico_de_hoy
     assert_nil @resumen.ultima_sincronizacion
 
     sincronizacion = Sincronizacion.create!(url: "https://ejemplo.test/v1/cryptics.json", estado: "sin_cambios", version: "1")

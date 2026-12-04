@@ -298,7 +298,11 @@ Desde `Jugador` se usan como `racha_actual`, `mejor_racha` y `puntos_totales`. L
 
 ### Críptico del día
 
-Solo pueden salir como críptico del día los que tienen el flag `elegible_dia` y se pueden jugar (`Criptico.elegibles_del_dia`). El admin los marca desde el listado de crípticos. Los crípticos nuevos arrancan sin marcar, y los seeds marcan todos los jugables si todavía no hay ninguno marcado.
+Solo pueden salir como críptico del día los que tienen el flag `elegible_dia` y se pueden jugar (`Criptico.elegibles_del_dia`). Esos crípticos quedan **reservados**: «Jugar» no los reparte al azar (`AsignadorDePartidas` elige solo entre los que tienen `elegible_dia: false`), así nadie los juega antes de su día.
+
+- El flag es local: no viene en el JSON de la API y el sincronizador no lo toca, así que una sincronización nunca pisa la elección del admin.
+- El admin los marca o desmarca desde el listado de crípticos. Los crípticos nuevos arrancan sin marcar.
+- Si todavía no hay ninguno reservado, los seeds reservan 3 por dificultad (los últimos por `id_fuente`). El resto queda para «Jugar».
 
 `CripticoDelDia` (`app/services/criptico_del_dia.rb`) ordena los elegibles por `id_fuente` y elige el de la posición `fecha.jd % cantidad`. Así, todos los jugadores ven el mismo críptico en la misma fecha, y al día siguiente pasa al próximo de la lista. Resolverlo vale el doble.
 

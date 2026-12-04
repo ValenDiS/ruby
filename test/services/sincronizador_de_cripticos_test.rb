@@ -89,6 +89,19 @@ class SincronizadorDeCripticosTest < ActiveSupport::TestCase
     assert_not Criptico.find_by!(id_fuente: "cr-001").activo?
   end
 
+  test "no pisa los crípticos reservados para el día (el flag no viene en el JSON)" do
+    sincronizar(cliente_con("cryptics.json"))
+    Criptico.find_by!(id_fuente: "cr-001").update!(elegible_dia: true)
+
+    datos = catalogo.merge("version" => "v2")
+    datos["cripticos"].first["ayuda"] = "Una ayuda nueva"
+    sincronizar(cliente_con_json(datos))
+
+    criptico = Criptico.find_by!(id_fuente: "cr-001")
+    assert_equal "Una ayuda nueva", criptico.ayuda
+    assert criptico.elegible_dia?
+  end
+
   test "el catálogo con errores carga los válidos y reporta los rechazados con id y motivo" do
     sinc = sincronizar(cliente_con("cryptics_with_errors.json"))
 

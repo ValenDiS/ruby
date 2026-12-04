@@ -33,8 +33,14 @@ end
 # Catálogo de crípticos: se trae de la API con el mismo sincronizador que usa el admin.
 load Rails.root.join("db/seeds/cripticos.rb")
 
-# Para el críptico del día: si todavía no hay ninguno marcado, quedan elegibles todos
-# los jugables. Si el admin ya eligió algunos, no se toca su elección.
-Criptico.jugables.update_all(elegible_dia: true) unless Criptico.where(elegible_dia: true).exists?
+# Críptico del día: si todavía no hay ninguno reservado, se reservan 3 por dificultad.
+# Esos no salen en «Jugar»: se juegan solo el día que les toca. Si el admin ya eligió
+# otros desde el listado de crípticos, no se toca su elección.
+unless Criptico.where(elegible_dia: true).exists?
+  Criptico::DIFICULTADES.each do |dificultad|
+    reservados = Criptico.jugables.where(dificultad: dificultad).order(id_fuente: :desc).limit(3).pluck(:id)
+    Criptico.where(id: reservados).update_all(elegible_dia: true)
+  end
+end
 
 load Rails.root.join("db/seeds/chatbot.rb")

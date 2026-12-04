@@ -13,4 +13,22 @@ mate:
   autor: Cátedra
   activo: true
   en_fuente: true
+  elegible_dia: false
+
+# Reservado para el críptico del día: no sale en «Jugar».
+toro:
+  id_fuente: cr-dia-01
+  enunciado: Pato rosado esconde un animal de las corridas
+  enumeracion: "(4)"
+  respuesta: TORO
+  definiciones: ["un animal de las corridas"]
+  indicadores: ["esconde"]
+  material: ["Pato rosado"]
+  tipo: oculta
+  dificultad: facil
+  ayuda: Leé de corrido el final de una palabra y el principio de la siguiente.
+  explicacion: pa[TO RO]sado esconde TORO.
+  autor: Cátedra
+  activo: true
+  en_fuente: true
   elegible_dia: true

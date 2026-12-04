@@ -2,6 +2,7 @@ require "test_helper"
 
 class FiltroDeCripticosTest < ActiveSupport::TestCase
   setup do
+    cripticos(:toro).destroy! # estos tests trabajan solo con mate y gato
     @mate = cripticos(:mate)
     @gato = Criptico.create!(id_fuente: "prueba-gato", enunciado: "Felino o herramienta para cambiar la rueda",
                              enumeracion: "(4)", respuesta: "GATO", tipo: "doble_definicion", dificultad: "medio",

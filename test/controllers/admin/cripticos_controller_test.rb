@@ -28,16 +28,16 @@ class Admin::CripticosControllerTest < ActionDispatch::IntegrationTest
   test "el admin marca y quita crípticos elegibles para el críptico del día" do
     sign_in_as(users(:admin))
 
-    patch admin_criptico_path(cripticos(:mate)), params: { criptico: { elegible_dia: false } }
+    patch admin_criptico_path(cripticos(:toro)), params: { criptico: { elegible_dia: false } }
     assert_redirected_to admin_cripticos_path
-    assert_not cripticos(:mate).reload.elegible_dia?
+    assert_not cripticos(:toro).reload.elegible_dia?
 
     get admin_cripticos_path
     assert_includes response.body, "Hoy no hay críptico del día"
 
-    patch admin_criptico_path(cripticos(:mate)), params: { criptico: { elegible_dia: true } }
-    assert cripticos(:mate).reload.elegible_dia?
-    assert_equal cripticos(:mate), CripticoDelDia.new.criptico
+    patch admin_criptico_path(cripticos(:toro)), params: { criptico: { elegible_dia: true } }
+    assert cripticos(:toro).reload.elegible_dia?
+    assert_equal cripticos(:toro), CripticoDelDia.new.criptico
 
     get admin_cripticos_path
     assert_select "span.badge", "Hoy"
@@ -63,7 +63,7 @@ class Admin::CripticosControllerTest < ActionDispatch::IntegrationTest
     patch admin_criptico_path(cripticos(:mate)), params: { criptico: { activo: false } }
     assert cripticos(:mate).reload.activo?
 
-    patch admin_criptico_path(cripticos(:mate)), params: { criptico: { elegible_dia: false } }
-    assert cripticos(:mate).reload.elegible_dia?
+    patch admin_criptico_path(cripticos(:toro)), params: { criptico: { elegible_dia: false } }
+    assert cripticos(:toro).reload.elegible_dia?
   end
 end

@@ -104,11 +104,12 @@ class CripticoTest < ActiveSupport::TestCase
   end
 
   test "elegibles del día son los marcados que se pueden jugar" do
-    mate = cripticos(:mate)
-    assert_includes Criptico.elegibles_del_dia, mate
+    toro = cripticos(:toro)
+    assert_includes Criptico.elegibles_del_dia, toro
+    assert_not_includes Criptico.elegibles_del_dia, cripticos(:mate)
 
-    mate.update!(activo: false)
-    assert_not_includes Criptico.elegibles_del_dia, mate
+    toro.update!(activo: false)
+    assert_not_includes Criptico.elegibles_del_dia, toro
   end
 
   test "un críptico nuevo no es elegible para el día hasta que se marque" do
