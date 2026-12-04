@@ -37,8 +37,9 @@ class AsignadorDePartidas
       resultado(:asignada, partida)
     end
 
+    # Los reservados para el críptico del día no salen al azar: se juegan solo el día que les toca.
     def disponibles
-      Criptico.jugables.where(dificultad: @dificultad)
+      Criptico.jugables.where(dificultad: @dificultad, elegible_dia: false)
               .where.not(id: @jugador.partidas.select(:criptico_id))
     end
 

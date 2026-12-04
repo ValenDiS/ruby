@@ -16,7 +16,7 @@ class Admin::DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_select "main a[href=?]", admin_jugadores_path
     assert_select "main a[href=?]", admin_sincronizaciones_path
     assert_select "main a[href=?]", admin_puntajes_por_tipo_path
-    assert_select ".card", text: /Críptico del día: cr-001/
+    assert_select ".card", text: /Críptico del día: cr-dia-01/
   end
 
   test "el editor de puntajes solo ve el acceso a puntajes" do

@@ -2,9 +2,9 @@ require "test_helper"
 
 class CripticoDelDiaTest < ActiveSupport::TestCase
   setup do
-    @elegibles = [ cripticos(:mate) ]
+    @elegibles = [ cripticos(:toro) ]
     2.times do |numero|
-      criptico = cripticos(:mate).dup
+      criptico = cripticos(:toro).dup
       criptico.update!(id_fuente: "cr-dia-#{numero}")
       @elegibles << criptico
     end
@@ -26,7 +26,7 @@ class CripticoDelDiaTest < ActiveSupport::TestCase
     @elegibles.drop(1).each { |criptico| criptico.update!(elegible_dia: false) }
 
     3.times do |dias|
-      assert_equal cripticos(:mate), CripticoDelDia.new(Date.new(2026, 11, 20) + dias).criptico
+      assert_equal cripticos(:toro), CripticoDelDia.new(Date.new(2026, 11, 20) + dias).criptico
     end
   end
 

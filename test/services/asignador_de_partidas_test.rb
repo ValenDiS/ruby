@@ -155,6 +155,22 @@ class AsignadorDePartidasTest < ActiveSupport::TestCase
     assert_includes candidatos, resultado.partida.criptico
   end
 
+  test "no reparte los crípticos reservados para el críptico del día" do
+    reservado = crear_criptico(dificultad: "medio", elegible_dia: true)
+    normal = crear_criptico(dificultad: "medio")
+
+    assert_equal normal, asignar("medio").partida.criptico
+    assert_not @jugador.partidas.exists?(criptico: reservado)
+  end
+
+  test "si solo quedan reservados para el día, no hay crípticos disponibles" do
+    crear_criptico(dificultad: "medio", elegible_dia: true)
+
+    assert_no_difference "Partida.count" do
+      assert_equal :sin_disponibles, asignar("medio").estado
+    end
+  end
+
   private
     def asignar(dificultad)
       AsignadorDePartidas.call(jugador: @jugador, dificultad: dificultad)
