@@ -118,7 +118,7 @@ GEM
       raabro (~> 1.4)
     globalid (1.4.0)
       activesupport (>= 6.1)
-    i18n (1.15.2)
+        i18n (1.15.2)
       concurrent-ruby (~> 1.0)
     image_processing (2.3.0)
     importmap-rails (2.2.3)
@@ -366,7 +366,7 @@ DEPENDENCIES
   capybara
   cssbundling-rails
   debug
-  image_processing (~> 2.2)
+image_processing (~> 2.2, >= 2.2.1)
   importmap-rails
   jbuilder
   propshaft
@@ -374,6 +374,7 @@ DEPENDENCIES
   rails (~> 8.1.4, >= 8.1.4.1)
   rails-i18n (~> 8.1)
   rubocop-rails-omakase
+  ruby-vips (~> 2.0)
   selenium-webdriver
   solid_cable
   solid_cache
