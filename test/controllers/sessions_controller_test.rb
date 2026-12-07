@@ -8,6 +8,14 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "si ya está logueado, el login lo manda al panel" do
+    sign_in_as(@user)
+
+    get new_session_path
+
+    assert_redirected_to admin_root_path
+  end
+
   test "create con credenciales válidas" do
     post session_path, params: { email_address: @user.email_address, password: "password" }
 
