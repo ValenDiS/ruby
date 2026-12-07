@@ -54,6 +54,8 @@ class AsignadorDelCripticoDelDiaTest < ActiveSupport::TestCase
   end
 
   test "sin críptico del día no asigna nada" do
+    # El setup ya eligió (y guardó) el de hoy; para este caso no tiene que haber ninguno.
+    EleccionDelDia.delete_all
     Criptico.update_all(elegible_dia: false)
 
     assert_equal :sin_criptico_del_dia, asignar.estado

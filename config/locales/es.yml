@@ -32,6 +32,9 @@ es:
       partida:
         one: Partida
         other: Partidas
+      eleccion_del_dia:
+        one: Críptico del día elegido
+        other: Crípticos del día elegidos
       puntaje_por_tipo:
         one: Puntaje por tipo
         other: Puntajes por tipo
@@ -80,6 +83,9 @@ es:
         bloqueado: Bloqueado
       criptico:
         elegible_dia: Elegible como críptico del día
+      eleccion_del_dia:
+        fecha: Fecha
+        criptico: Críptico
       partida:
         jugador: Jugador
         criptico: Críptico

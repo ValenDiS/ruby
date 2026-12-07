@@ -44,4 +44,43 @@ class CripticoDelDiaTest < ActiveSupport::TestCase
     assert del_dia.es?(del_dia.criptico)
     assert_not del_dia.es?(otro)
   end
+
+  test "se guarda la elección y no cambia aunque el admin cambie los elegibles ese día" do
+    fecha = Date.new(2026, 11, 20)
+    elegido = CripticoDelDia.new(fecha).criptico
+    assert_equal elegido, EleccionDelDia.find_by!(fecha: fecha).criptico
+
+    @elegibles.each { |criptico| criptico.update!(elegible_dia: criptico == elegido) }
+    otro = cripticos(:mate).dup
+    otro.update!(id_fuente: "cr-dia-nuevo", elegible_dia: true)
+
+    assert_equal elegido, CripticoDelDia.new(fecha).criptico
+  end
+
+  test "si desmarcan el de hoy, igual sigue siendo el de hoy" do
+    fecha = Date.new(2026, 11, 20)
+    elegido = CripticoDelDia.new(fecha).criptico
+    elegido.update!(elegible_dia: false)
+
+    assert_equal elegido, CripticoDelDia.new(fecha).criptico
+  end
+
+  test "si desactivan el de hoy, se elige otro jugable" do
+    fecha = Date.new(2026, 11, 20)
+    elegido = CripticoDelDia.new(fecha).criptico
+    elegido.update!(activo: false)
+
+    nuevo = CripticoDelDia.new(fecha).criptico
+    assert_not_equal elegido, nuevo
+    assert nuevo.jugable?
+    assert_equal nuevo, EleccionDelDia.find_by!(fecha: fecha).criptico
+  end
+
+  test "sin elegibles no guarda nada" do
+    Criptico.update_all(elegible_dia: false)
+
+    assert_no_difference "EleccionDelDia.count" do
+      assert_nil CripticoDelDia.new.criptico
+    end
+  end
 end
