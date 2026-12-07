@@ -326,3 +326,23 @@ Al terminar una partida aparece el botón «Compartir por WhatsApp». `TextoPara
 - **El bonus de racha usa la racha contando hoy**, así todas las partidas del mismo día tienen el mismo bonus.
 - **El críptico del día depende solo de la fecha**, sin azar ni datos del jugador. Se ordena por `id_fuente`, que es el mismo en cualquier base, en vez de por `id`.
 - **No hay lógica de puntaje ni de racha en los controladores**: todo está en servicios con sus tests.
+
+## Tabla de posiciones
+
+La tabla se puede abrir desde el menú sin elegir un nombre. En «Esta semana» e «Histórico» sumamos los puntos que quedaron guardados al resolver cada partida. Si hay empate, queda arriba quien tardó menos en promedio. Las dos pestañas se pueden filtrar por dificultad y cuentan las resoluciones posteriores al último reinicio. La semana arranca el lunes a medianoche en Argentina.
+
+En «Mejores rachas» tomamos la palabra «activa» del enunciado como el criterio de orden. La pestaña compara cuántos días seguidos lleva jugando cada jugador con racha vigente. Si terminó una partida ayer, puede mantener esa racha jugando hoy antes de medianoche. Para contar los días usamos la misma regla que en «Mi racha», donde rendirse también cuenta. La insignia muestra el récord personal, que se calcula con todo el historial.
+
+`TablaDePosiciones` excluye a los jugadores bloqueados y asigna los puestos antes de recortar el top 20. Así, si quedaste 22.º, ves tu puesto al pie con la marca «Vos». [Consulta del ranking](app/queries/tabla_de_posiciones.rb)
+
+## Estadísticas de juego
+
+En **Admin → Estadísticas** se pueden ver los últimos 7, 30 o 90 días. Contamos las partidas que se iniciaron en ese período. Para el porcentaje por jugador dividimos las resueltas por las iniciadas, así que las rendidas y las que siguen en curso también cuentan en el total.
+
+`EstadisticasDeJuego` hace una consulta agrupada por tipo y otra por jugador. Mostramos los resultados con barras HTML y los valores al lado. El controlador exige el rol de administrador. [Consulta de estadísticas](app/queries/estadisticas_de_juego.rb)
+
+## Chatbot de reglas
+
+«Cómo se juega» abre la guía desde el menú público. Cada tema es un nodo en la base y cada opción apunta al nodo que sigue. Los seeds cargan el recorrido inicial una vez, para que después se puedan editar los temas y botones desde el admin.
+
+Stimulus abre el panel y Turbo cambia solo el tema dentro del panel. Guardamos la clave del tema en `sessionStorage` para retomarlo al abrir la guía en la misma pestaña. Al guardar y al mostrar un ejemplo lo comparamos con el catálogo activo, porque una sincronización posterior puede traer el mismo enunciado. [Modelo del chatbot](app/models/nodo_chatbot.rb)
