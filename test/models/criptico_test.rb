@@ -49,6 +49,17 @@ class CripticoTest < ActiveSupport::TestCase
     assert criptico(material: [ "Roma" ]).invalid?
   end
 
+  test "las listas de fragmentos solo aceptan textos no vacíos" do
+    %i[definiciones indicadores material].each do |campo|
+      [ nil, "", "  ", 12, false, {}, [] ].each do |fragmento|
+        c = criptico(**{ campo => [ fragmento ] })
+
+        assert c.invalid?, "#{campo} no debe aceptar #{fragmento.inspect}"
+        assert_includes c.errors[campo], "debe contener solo textos no vacíos"
+      end
+    end
+  end
+
   test "la doble definición lleva exactamente 2 definiciones" do
     base = { enunciado: "Felino o herramienta para cambiar la rueda", respuesta: "GATO", enumeracion: "(4)",
              indicadores: [], material: [], tipo: "doble_definicion" }

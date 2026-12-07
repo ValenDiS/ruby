@@ -50,6 +50,17 @@ class TextoParaCompartirTest < ActiveSupport::TestCase
     assert_includes texto, "Resolví el críptico del día"
   end
 
+  test "conserva el título del críptico del día aunque se desactive después" do
+    del_dia = CripticoDelDia.new.criptico
+    partida = resolver(criptico: del_dia)
+    fecha = Date.current
+    travel 1.day
+    del_dia.update!(en_fuente: false)
+
+    assert_includes TextoParaCompartir.new(partida).texto, "Resolví el críptico del día"
+    assert_equal del_dia, EleccionDelDia.find_by!(fecha: fecha).criptico
+  end
+
   test "si se rindió, no muestra puntos" do
     rendida = @jugador.partidas.create!(criptico: @criptico, iniciado_at: 1.minute.ago,
                                          rendido_at: Time.current, puntos: 0)

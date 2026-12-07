@@ -131,4 +131,19 @@ class CalculadorDePuntajeTest < ActiveSupport::TestCase
 
     assert_equal 2, CalculadorDePuntaje.new(partida).factor_del_dia
   end
+
+  test "conserva el doble si el críptico de una partida pendiente se desactiva al día siguiente" do
+    del_dia = CripticoDelDia.new.criptico
+    pendiente = @jugador.partidas.create!(criptico: del_dia, iniciado_at: Time.current)
+    fecha = Date.current
+    travel 1.day
+    del_dia.update!(activo: false)
+    pendiente.update!(resuelto_at: Time.current)
+
+    calculador = CalculadorDePuntaje.new(pendiente)
+
+    assert_equal 2, calculador.factor_del_dia
+    assert_equal 53, calculador.calcular
+    assert_equal del_dia, EleccionDelDia.find_by!(fecha: fecha).criptico
+  end
 end

@@ -24,10 +24,13 @@ class CripticoDelDia
   end
 
   private
-    # Si el admin desactivó el guardado, ya no se puede jugar: se elige otro.
+    # Las fechas pasadas conservan su elección para el puntaje y los resultados.
+    # Para hoy, si el admin lo desactivó, se elige otro que se pueda jugar.
     def guardado
       eleccion = EleccionDelDia.find_by(fecha: @fecha)
-      eleccion.criptico if eleccion&.criptico&.jugable?
+      return unless eleccion
+
+      eleccion.criptico if @fecha < Date.current || eleccion.criptico.jugable?
     end
 
     def elegir_y_guardar

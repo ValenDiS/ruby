@@ -6,6 +6,7 @@ class PistasDePartidaSystemTest < ApplicationSystemTestCase
     click_link "Elegir nombre"
     fill_in "Nombre", with: "Curiosa"
     click_button "Guardar nombre"
+    assert_text "Hola, Curiosa"
     within("nav") { click_link "Jugar" }
     choose "Fácil"
     click_button "Asignar críptico"

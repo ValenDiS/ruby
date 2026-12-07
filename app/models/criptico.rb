@@ -61,6 +61,11 @@ class Criptico < ApplicationRecord
         next
       end
 
+      unless fragmentos.all? { |fragmento| fragmento.is_a?(String) && fragmento.present? }
+        errors.add(campo, "debe contener solo textos no vacíos")
+        next
+      end
+
       fragmentos.each do |fragmento|
         next if VerificadorDeCriptico.aparece_en?(fragmento, enunciado)
 

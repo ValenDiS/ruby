@@ -45,6 +45,45 @@ class SincronizadorDeCripticosTest < ActiveSupport::TestCase
     assert_equal 34, Criptico.count
   end
 
+  test "rechaza fragmentos nulos, vacíos o de otro tipo y procesa los demás crípticos" do
+    datos = catalogo
+    base = datos["cripticos"].first
+    invalidos = %w[definiciones indicadores material].flat_map do |campo|
+      [ nil, "", 12 ].each_with_index.map do |fragmento, indice|
+        base.merge("id" => "lista-#{campo}-#{indice}", campo => [ fragmento ])
+      end
+    end
+    datos["cripticos"] = [ base, *invalidos ]
+
+    sinc = sincronizar(cliente_con_json(datos))
+
+    assert sinc.exitosa?, sinc.resumen
+    assert_equal 1, sinc.creados
+    assert_equal 9, sinc.rechazados
+    assert_equal [ base["id"] ], Criptico.pluck(:id_fuente)
+    assert_equal invalidos.map { |item| item["id"] }, sinc.detalle_rechazados.map { |rechazo| rechazo["id"] }
+    sinc.detalle_rechazados.each do |rechazo|
+      assert_includes rechazo["motivo"], "debe contener solo textos no vacíos"
+    end
+  end
+
+  test "un fragmento inválido conserva el críptico existente y lo informa" do
+    sincronizar(cliente_con("cryptics.json"))
+    datos = catalogo.merge("version" => "fragmento-invalido")
+    item = datos["cripticos"].first
+    criptico = Criptico.find_by!(id_fuente: item["id"])
+    original = criptico.attributes
+    item["material"] = [ nil ]
+
+    sinc = sincronizar(cliente_con_json(datos))
+
+    assert sinc.exitosa?, sinc.resumen
+    assert_equal 1, sinc.rechazados
+    assert_equal 0, sinc.actualizados
+    assert_equal 0, sinc.desactivados
+    assert_equal original, criptico.reload.attributes
+  end
+
   test "con otra versión pero el mismo contenido no crea ni actualiza nada" do
     sincronizar(cliente_con("cryptics.json"))
     otra = sincronizar(cliente_con_json(catalogo.merge("version" => "otra-version")))

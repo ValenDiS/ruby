@@ -2,6 +2,7 @@ require "test_helper"
 
 class CripticoDelDiaTest < ActiveSupport::TestCase
   setup do
+    travel_to Time.zone.local(2026, 11, 20, 12)
     @elegibles = [ cripticos(:toro) ]
     2.times do |numero|
       criptico = cripticos(:toro).dup
@@ -74,6 +75,23 @@ class CripticoDelDiaTest < ActiveSupport::TestCase
     assert_not_equal elegido, nuevo
     assert nuevo.jugable?
     assert_equal nuevo, EleccionDelDia.find_by!(fecha: fecha).criptico
+  end
+
+  test "una fecha pasada conserva su elección aunque el críptico deje de ser jugable" do
+    fecha = Date.current
+    elegido = CripticoDelDia.new(fecha).criptico
+    eleccion = EleccionDelDia.find_by!(fecha: fecha)
+    original = eleccion.attributes
+    travel 1.day
+
+    %i[activo en_fuente].each do |campo|
+      elegido.update!(campo => false)
+
+      assert_equal elegido, CripticoDelDia.new(fecha).criptico
+      assert_equal original, eleccion.reload.attributes
+
+      elegido.update!(campo => true)
+    end
   end
 
   test "sin elegibles no guarda nada" do
