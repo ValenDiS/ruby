@@ -1,0 +1,14 @@
+<ul class="<%= clase %>">
+  <% if @enlace_a_tipos && nodo.opciones.none? { |opcion| opcion.destino.clave == "tipos" } %>
+    <li><%= link_to "Ver otros tipos", chatbot_path(nodo: "tipos"), class: clase_enlace,
+                    data: { chatbot_opcion: true, turbo_prefetch: false } %></li>
+  <% end %>
+  <% nodo.opciones.each do |opcion| %>
+    <li><%= link_to opcion.texto, chatbot_path(nodo: opcion.destino.clave), class: clase_enlace,
+                    data: { chatbot_opcion: true, turbo_prefetch: false } %></li>
+  <% end %>
+  <% unless nodo.bienvenida? || nodo.opciones.any? { |opcion| opcion.destino.bienvenida? && opcion.texto == "Volver al menú" } %>
+    <li><%= link_to "Volver al menú", chatbot_path, class: clase_enlace,
+                    data: { chatbot_opcion: true, turbo_prefetch: false } %></li>
+  <% end %>
+</ul>

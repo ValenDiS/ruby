@@ -1,17 +1,8 @@
 <% if nodo %>
   <div data-chatbot-clave="<%= nodo.clave %>">
-    <p tabindex="-1" data-chatbot-mensaje><%= nodo.mensaje %></p>
-    <% if (ejemplo = nodo.ejemplo_visible) %>
-      <p class="border-start border-3 ps-3"><%= ejemplo %></p>
-    <% end %>
-    <ul class="list-unstyled d-grid gap-2">
-      <% nodo.opciones.each do |opcion| %>
-        <li><%= link_to opcion.texto, chatbot_path(nodo: opcion.destino.clave), class: "btn btn-outline-primary text-start" %></li>
-      <% end %>
-      <% unless nodo.bienvenida? || nodo.opciones.any? { |opcion| opcion.destino.bienvenida? && opcion.texto == "Volver al menú" } %>
-        <li><%= link_to "Volver al menú", chatbot_path, class: "btn btn-outline-primary text-start" %></li>
-      <% end %>
-    </ul>
+    <%= render "mensaje", nodo: nodo, enunciados_activos: nil %>
+    <%= render "opciones", nodo: nodo, clase: "list-unstyled d-grid gap-2 mt-3",
+               clase_enlace: "btn btn-outline-primary text-start" %>
   </div>
 <% else %>
   <p>La guía todavía no está disponible.</p>

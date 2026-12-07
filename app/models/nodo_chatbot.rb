@@ -15,6 +15,10 @@ class NodoChatbot < ApplicationRecord
     clave == "bienvenida"
   end
 
+  def accesible_desde_tipos?
+    opciones_entrantes.joins(:origen).exists?(nodos_chatbot: { clave: "tipos" })
+  end
+
   def self.enunciados_activos
     Criptico.where(activo: true).pluck(:enunciado).map { |texto| NormalizadorDeTexto.normalizar(texto) }
   end

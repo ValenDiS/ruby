@@ -32,7 +32,7 @@ class ChatbotTest < ApplicationSystemTestCase
     end
   end
 
-  test "un visitante recorre la guía, retoma el tema en otra página y vuelve al menú" do
+  test "un visitante conserva la conversación completa al reabrir la guía y volver al menú" do
     load Rails.root.join("db/seeds/chatbot.rb")
     visit root_path
     click_link "Cómo se juega"
@@ -41,6 +41,12 @@ class ChatbotTest < ApplicationSystemTestCase
       click_link "Los tipos de crípticos"
       click_link "Anagrama"
       assert_text "Con las cuatro letras de SACO podés formar CAOS."
+      within ".chatbot-conversacion" do
+        assert_selector ".chatbot-burbuja--asistente", count: 3
+        elecciones = all(".chatbot-burbuja--jugador .chatbot-mensaje").map(&:text)
+        assert_equal [ "Los tipos de crípticos", "Anagrama" ], elecciones
+      end
+      assert_no_link "Anagrama"
       click_button "Cerrar"
     end
     assert_no_selector "dialog[open]"
@@ -55,11 +61,21 @@ class ChatbotTest < ApplicationSystemTestCase
     end
     within "dialog[open]" do
       assert_text "Con las cuatro letras de SACO podés formar CAOS."
+      assert_selector ".chatbot-burbuja", count: 5
+      assert_selector ".chatbot-burbuja--jugador", text: "Los tipos de crípticos"
+      click_link "Ver otros tipos"
+      click_link "Oculta"
+      assert_selector ".chatbot-burbuja--asistente:last-child", text: /Leé el material de corrido/
+      assert_selector ".chatbot-burbuja--asistente", text: /SACO podés formar CAOS/
       click_link "Volver al menú"
-      assert_text "¿Qué querés aprender?"
+      assert_selector ".chatbot-burbuja--asistente:last-child", text: /¿Qué querés aprender?/
+      assert_selector ".chatbot-burbuja", count: 11
+      assert_selector ".chatbot-burbuja--jugador", text: "Volver al menú"
       find_button("Cerrar").send_keys(:escape)
     end
     assert_no_selector "dialog[open]"
     assert_current_path chatbot_path(nodo: "partes")
+    within("nav") { click_link "Cómo se juega" }
+    assert_selector "dialog[open] .chatbot-burbuja", count: 11
   end
 end
