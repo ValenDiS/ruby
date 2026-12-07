@@ -13,8 +13,8 @@ class CompartirResultadoTest < ActionDispatch::IntegrationTest
 
     get partida_path(partida)
 
-    assert_select "a[href^='https://wa.me/?text=']", text: "Compartir por WhatsApp" do |enlaces|
-      texto = CGI.unescape(enlaces.first["href"].delete_prefix("https://wa.me/?text="))
+    assert_select "a[href^='https://api.whatsapp.com/send?text=']", text: "Compartir por WhatsApp" do |enlaces|
+      texto = CGI.unescape(enlaces.first["href"].delete_prefix("https://api.whatsapp.com/send?text="))
       assert_includes texto, "105 puntos"
       assert_not_includes texto.upcase, @criptico.respuesta
     end

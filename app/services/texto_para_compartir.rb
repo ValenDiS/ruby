@@ -3,7 +3,7 @@
 #
 #   compartir = TextoParaCompartir.new(partida)
 #   compartir.texto          # => "Resolví un críptico Medio en Rubípticos 🧩 ..."
-#   compartir.url_whatsapp   # => "https://wa.me/?text=..."
+#   compartir.url_whatsapp   # => "https://api.whatsapp.com/send?text=..."
 class TextoParaCompartir
   def initialize(partida)
     @partida = partida
@@ -16,8 +16,9 @@ class TextoParaCompartir
     [ titulo, "⏱ #{tiempo} · 💡 #{pistas} · ⭐ #{@partida.puntos} puntos", racha ].compact.join("\n")
   end
 
+  # No usar wa.me: al redirigir a WhatsApp de escritorio rompe los emojis (llegan como «�»).
   def url_whatsapp
-    "https://wa.me/?text=#{ERB::Util.url_encode(texto)}"
+    "https://api.whatsapp.com/send?text=#{ERB::Util.url_encode(texto)}"
   end
 
   private

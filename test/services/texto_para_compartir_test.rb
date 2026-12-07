@@ -73,7 +73,7 @@ class TextoParaCompartirTest < ActiveSupport::TestCase
   test "el link de WhatsApp lleva el texto codificado" do
     compartir = TextoParaCompartir.new(resolver)
 
-    assert compartir.url_whatsapp.start_with?("https://wa.me/?text=")
-    assert_equal compartir.texto, CGI.unescape(compartir.url_whatsapp.delete_prefix("https://wa.me/?text="))
+    assert compartir.url_whatsapp.start_with?("https://api.whatsapp.com/send?text=")
+    assert_equal compartir.texto, CGI.unescape(compartir.url_whatsapp.delete_prefix("https://api.whatsapp.com/send?text="))
   end
 end
