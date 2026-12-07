@@ -11,4 +11,5 @@ ActiveSupport::Inflector.inflections(:en) do |inflect|
   inflect.irregular "sincronizacion", "sincronizaciones"
   inflect.irregular "nodo_chatbot", "nodos_chatbot"
   inflect.irregular "opcion_chatbot", "opciones_chatbot"
+  inflect.irregular "eleccion_del_dia", "elecciones_del_dia"
 end

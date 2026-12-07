@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_152129) do
   create_table "configuraciones", force: :cascade do |t|
     t.string "url_fuente", default: "https://ecorrons.github.io/cryptics-api/v1/cryptics.json", null: false
     t.text "texto_bienvenida", default: "¡Bienvenido a Rubípticos! Elegí una dificultad y resolvé crípticos.", null: false
@@ -46,6 +46,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_120000) do
     t.check_constraint "length(trim(enunciado)) > 0", name: "cripticos_enunciado_no_vacio"
     t.check_constraint "length(trim(respuesta)) > 0", name: "cripticos_respuesta_no_vacia"
     t.check_constraint "tipo IN ('anagrama', 'oculta', 'charada', 'contenedor', 'inversion', 'supresion', 'homofono', 'doble_definicion', 'iniciales', 'finales', 'sustitucion', 'simbolos', 'combinada')", name: "cripticos_tipo_valido"
+  end
+
+  create_table "elecciones_del_dia", force: :cascade do |t|
+    t.date "fecha", null: false
+    t.integer "criptico_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["criptico_id"], name: "index_elecciones_del_dia_on_criptico_id"
+    t.index ["fecha"], name: "index_elecciones_del_dia_on_fecha", unique: true
   end
 
   create_table "jugadores", force: :cascade do |t|
@@ -159,6 +168,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_120000) do
     t.check_constraint "rol IN ('admin', 'editor_puntajes')", name: "users_rol_valido"
   end
 
+  add_foreign_key "elecciones_del_dia", "cripticos"
   add_foreign_key "opciones_chatbot", "nodos_chatbot", column: "destino_id"
   add_foreign_key "opciones_chatbot", "nodos_chatbot", column: "origen_id"
   add_foreign_key "partidas", "cripticos"

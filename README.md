@@ -304,9 +304,13 @@ Solo pueden salir como críptico del día los que tienen el flag `elegible_dia` 
 - El admin los marca o desmarca desde el listado de crípticos. Los crípticos nuevos arrancan sin marcar.
 - Si todavía no hay ninguno reservado, los seeds reservan 3 por dificultad (los últimos por `id_fuente`). El resto queda para «Jugar».
 
-`CripticoDelDia` (`app/services/criptico_del_dia.rb`) ordena los elegibles por `id_fuente` y elige el de la posición `fecha.jd % cantidad`. Así, todos los jugadores ven el mismo críptico en la misma fecha, y al día siguiente pasa al próximo de la lista. Resolverlo vale el doble.
+`CripticoDelDia` (`app/services/criptico_del_dia.rb`) ordena los elegibles por `id_fuente` y elige el de la posición `fecha.jd % cantidad`. Así, todos los jugadores ven el mismo críptico en la misma fecha, y al día siguiente pasa al próximo de la lista.
 
-Se juega desde la página **Críptico del día** (`/criptico-del-dia`), que está en el menú y en el inicio. Muestra la dificultad y el tipo, nunca el enunciado. El botón «Jugar el críptico del día» usa `AsignadorDelCripticoDelDia`:
+La primera vez que se calcula una fecha, la elección se **guarda** en la tabla `elecciones_del_dia` (una fila por fecha, con índice único). Desde ahí esa fecha siempre devuelve el mismo críptico, aunque el admin marque o desmarque elegibles a mitad del día. La única excepción es que el admin **desactive** el de hoy: como ya no se puede jugar, se elige otro.
+
+Resolverlo vale el doble. Cuenta el día en que se **empezó** a jugar (`iniciado_at`): si alguien arranca el del día a las 23:55 y lo resuelve a las 00:05, igual vale el doble.
+
+Se juega desde la página **Críptico del día** (`/criptico-del-dia`), que está en el menú y en el inicio. Muestra solo la dificultad: ni el enunciado ni el tipo, porque el tipo es la primera pista y resta puntos. El botón «Jugar el críptico del día» usa `AsignadorDelCripticoDelDia`:
 
 - si el jugador todavía no lo jugó, crea la partida con ese críptico y sigue el flujo normal (Jugar, responder, pistas);
 - si ya lo había empezado, lo retoma;

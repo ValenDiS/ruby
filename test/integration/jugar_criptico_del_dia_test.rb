@@ -5,7 +5,7 @@ class JugarCripticoDelDiaTest < ActionDispatch::IntegrationTest
     @del_dia = CripticoDelDia.new.criptico
   end
 
-  test "se llega desde el menú y muestra la dificultad sin el enunciado" do
+  test "se llega desde el menú y muestra la dificultad sin el enunciado ni el tipo" do
     get root_path
     assert_select "nav a.nav-link[href=?]", criptico_del_dia_path, text: "Críptico del día"
 
@@ -15,6 +15,8 @@ class JugarCripticoDelDiaTest < ActionDispatch::IntegrationTest
     assert_select "#dificultad-del-dia", "Fácil"
     assert_not_includes response.body, @del_dia.enunciado
     assert_not_includes response.body, @del_dia.respuesta
+    # El tipo es la primera pista: mostrarlo antes de jugar sería regalarla.
+    assert_not_includes response.body, I18n.t("cripticos.tipos.#{@del_dia.tipo}")
   end
 
   test "para jugarlo hay que elegir nombre" do
