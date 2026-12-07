@@ -44,3 +44,4 @@ unless Criptico.where(elegible_dia: true).exists?
 end
 
 load Rails.root.join("db/seeds/chatbot.rb")
+load Rails.root.join("db/seeds/jugadores_y_partidas.rb")

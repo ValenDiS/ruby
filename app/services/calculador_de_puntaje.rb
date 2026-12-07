@@ -21,9 +21,10 @@ class CalculadorDePuntaje
   PUNTOS_MINIMOS = 10
   MULTIPLICADOR_CRIPTICO_DEL_DIA = 2
 
-  def initialize(partida)
+  def initialize(partida, hoy: Date.current)
     @partida = partida
     @criptico = partida.criptico
+    @hoy = hoy
   end
 
   def calcular
@@ -53,7 +54,7 @@ class CalculadorDePuntaje
   end
 
   def factor_de_racha
-    dias = CalculadorDeRacha.new(@partida.jugador).contando_hoy
+    dias = CalculadorDeRacha.new(@partida.jugador, hoy: @hoy).contando_hoy
     [ 1 + BONUS_POR_DIA_DE_RACHA * dias, FACTOR_DE_RACHA_MAXIMO ].min
   end
 

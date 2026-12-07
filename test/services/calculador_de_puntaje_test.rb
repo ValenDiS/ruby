@@ -72,6 +72,17 @@ class CalculadorDePuntajeTest < ActiveSupport::TestCase
     assert_equal 1.5, CalculadorDePuntaje.new(partida(dificultad: "facil", segundos: 10)).factor_de_racha
   end
 
+  test "permite calcular una partida histórica con la racha de su fecha" do
+    fin = Time.current - 10.days
+    @jugador.partidas.create!(criptico: cripticos(:mate), iniciado_at: fin - 1.day - 1.minute,
+                              resuelto_at: fin - 1.day)
+    historica = partida(dificultad: "medio", segundos: 240, pistas: 1)
+    historica.assign_attributes(iniciado_at: fin - 240.seconds, resuelto_at: fin)
+
+    assert_equal 132, CalculadorDePuntaje.new(historica, hoy: fin.to_date).calcular
+    assert_equal 126, CalculadorDePuntaje.new(historica).calcular
+  end
+
   test "ejemplo del enunciado: medio, 240 s, 1 pista y 4 días de racha da 144" do
     jugar_dias_anteriores(3)
 
