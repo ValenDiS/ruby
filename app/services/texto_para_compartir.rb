@@ -22,7 +22,7 @@ class TextoParaCompartir
 
   private
     def titulo
-      if CripticoDelDia.new(@partida.resuelto_at.to_date).es?(@criptico)
+      if CripticoDelDia.new(@partida.iniciado_at.to_date).es?(@criptico)
         "Resolví el críptico del día (#{dificultad}) en Rubípticos 🧩"
       else
         "Resolví un críptico #{dificultad} en Rubípticos 🧩"

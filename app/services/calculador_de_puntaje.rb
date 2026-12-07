@@ -9,7 +9,7 @@
 #   pistas: cada pista resta 0,20
 #   racha:  cada día de racha (contando hoy) suma 0,05, hasta 1,5
 #
-# Si el críptico era el críptico del día (el día en que se resolvió), vale el doble.
+# Si el críptico era el críptico del día (del día en que se empezó a jugar), vale el doble.
 # Se redondea al entero más cercano. Una partida resuelta da como mínimo 10 puntos
 # y una rendida da 0.
 class CalculadorDePuntaje
@@ -57,8 +57,10 @@ class CalculadorDePuntaje
     [ 1 + BONUS_POR_DIA_DE_RACHA * dias, FACTOR_DE_RACHA_MAXIMO ].min
   end
 
+  # Se mira el día en que empezó: si arrancó el del día a las 23:55 y lo resolvió
+  # a las 00:05, igual vale el doble.
   def factor_del_dia
-    del_dia = CripticoDelDia.new(@partida.resuelto_at.to_date).es?(@criptico)
+    del_dia = CripticoDelDia.new(@partida.iniciado_at.to_date).es?(@criptico)
     del_dia ? MULTIPLICADOR_CRIPTICO_DEL_DIA : 1
   end
 end

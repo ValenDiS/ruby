@@ -15,8 +15,8 @@
       <% else %>
         <div class="card mb-3">
           <div class="card-body">
-            <p class="mb-1">Dificultad: <strong id="dificultad-del-dia"><%= t("juego.dificultades.#{@criptico.dificultad}") %></strong></p>
-            <p class="mb-0">Tipo: <strong><%= t("cripticos.tipos.#{@criptico.tipo}") %></strong></p>
+            <%# El tipo no se muestra: es la primera pista y resta puntos. %>
+            <p class="mb-0">Dificultad: <strong id="dificultad-del-dia"><%= t("juego.dificultades.#{@criptico.dificultad}") %></strong></p>
           </div>
         </div>
 
