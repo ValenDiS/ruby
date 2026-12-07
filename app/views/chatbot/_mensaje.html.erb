@@ -1,0 +1,4 @@
+<p class="chatbot-mensaje"><%= nodo.mensaje %></p>
+<% if (ejemplo = nodo.ejemplo_visible(enunciados_activos)) %>
+  <blockquote class="chatbot-ejemplo"><%= ejemplo %></blockquote>
+<% end %>

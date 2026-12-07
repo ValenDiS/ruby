@@ -1,6 +1,19 @@
 <% if turbo_frame_request? %>
   <%= turbo_frame_tag "chatbot_nodo" do %>
-    <%= render "nodo", nodo: @nodo %>
+    <% if @nodo %>
+      <template data-chatbot-clave="<%= @nodo.clave %>">
+        <%= render "mensaje", nodo: @nodo, enunciados_activos: @enunciados_activos %>
+      </template>
+      <% @historial.each do |nodo| %>
+        <template data-chatbot-historico="<%= nodo.clave %>">
+          <%= render "mensaje", nodo: nodo, enunciados_activos: @enunciados_activos %>
+        </template>
+      <% end %>
+      <p class="chatbot-respuestas-titulo">Elegí una respuesta</p>
+      <%= render "opciones", nodo: @nodo, clase: "chatbot-opciones", clase_enlace: "chatbot-opcion" %>
+    <% else %>
+      <p class="mb-0">La guía todavía no está disponible.</p>
+    <% end %>
   <% end %>
 <% else %>
   <% content_for :title, "Cómo se juega · Rubípticos" %>

@@ -1,13 +1,22 @@
 <%# El botón que abre el panel está en shared/_menu. El controlador Stimulus "chatbot" está en el <body>. %>
-<dialog id="panel_chatbot" class="chatbot-panel rounded-3 shadow p-0" aria-labelledby="titulo_chatbot"
+<dialog id="panel_chatbot" class="chatbot-panel" aria-labelledby="titulo_chatbot"
         data-chatbot-target="panel">
-  <header class="d-flex align-items-center justify-content-between border-bottom p-3">
-    <h2 id="titulo_chatbot" class="h5 mb-0">Cómo se juega</h2>
-    <button type="button" class="btn btn-sm btn-outline-secondary" autofocus data-action="chatbot#cerrar">Cerrar</button>
-  </header>
-  <div class="p-3" aria-live="polite">
-    <%= turbo_frame_tag "chatbot_nodo", data: { chatbot_target: "marco", action: "turbo:frame-load->chatbot#recordar" } do %>
-      <p>Cargando la guía…</p>
-    <% end %>
+  <div class="chatbot-caja">
+    <header class="chatbot-cabecera">
+      <%= image_tag "chatbot-avatar.webp", alt: "", width: 44, height: 44, class: "chatbot-avatar" %>
+      <div class="chatbot-identidad">
+        <h2 id="titulo_chatbot">Cómo se juega</h2>
+        <p>Asistente de Rubípticos</p>
+      </div>
+      <button type="button" class="chatbot-cerrar" autofocus data-action="chatbot#cerrar">Cerrar</button>
+    </header>
+    <div class="chatbot-conversacion" role="log" aria-label="Conversación" tabindex="0" data-chatbot-target="conversacion"></div>
+    <footer class="chatbot-respuestas">
+      <p class="chatbot-estado" role="status" data-chatbot-target="estado" hidden></p>
+      <%= turbo_frame_tag "chatbot_nodo", data: {
+        chatbot_target: "marco",
+        action: "click->chatbot#elegir turbo:frame-load->chatbot#recibir turbo:frame-missing->chatbot#fallar turbo:fetch-request-error->chatbot#fallar"
+      } %>
+    </footer>
   </div>
 </dialog>
