@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_152129) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_214300) do
   create_table "configuraciones", force: :cascade do |t|
     t.string "url_fuente", default: "https://ecorrons.github.io/cryptics-api/v1/cryptics.json", null: false
     t.text "texto_bienvenida", default: "¡Bienvenido a Rubípticos! Elegí una dificultad y resolvé crípticos.", null: false
@@ -64,7 +64,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_152129) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "nombre_normalizado", null: false
-    t.index ["nombre"], name: "index_jugadores_on_nombre", unique: true
     t.index ["nombre_normalizado"], name: "index_jugadores_on_nombre_normalizado", unique: true
     t.index ["token"], name: "index_jugadores_on_token", unique: true
   end

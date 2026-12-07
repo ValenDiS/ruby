@@ -323,6 +323,9 @@ Al terminar una partida aparece el botón «Compartir por WhatsApp». `TextoPara
 
 ### Decisiones de diseño
 
+- **Agotar los intentos no cierra automáticamente la partida.** Después de cinco
+  respuestas incorrectas, el jugador debe rendirse para ver la solución y empezar otra
+  partida. Hasta entonces, la partida permanece en curso.
 - **Los puntos se guardan en la partida al resolverla.** Si el admin cambia los puntos por tipo o los multiplicadores, las partidas ya resueltas no se recalculan.
 - **El tiempo lo mide el servidor** con `iniciado_at` y `resuelto_at` (`Partida#segundos_jugados`). Lo que muestra el reloj del navegador no influye en el puntaje.
 - **Rendirse también cuenta como día jugado** para la racha: el jugador jugó ese día aunque no lo haya resuelto.
