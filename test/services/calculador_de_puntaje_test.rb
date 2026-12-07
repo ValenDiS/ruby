@@ -120,4 +120,15 @@ class CalculadorDePuntajeTest < ActiveSupport::TestCase
   test "un críptico que no es el del día no se duplica" do
     assert_equal 1, CalculadorDePuntaje.new(partida(dificultad: "facil", segundos: 10)).factor_del_dia
   end
+
+  test "el doble se cuenta por el día en que empezó, aunque termine después de medianoche" do
+    travel_to Time.zone.local(2026, 11, 20, 23, 55)
+    del_dia = CripticoDelDia.new.criptico
+    partida = Partida.new(jugador: @jugador, criptico: del_dia, iniciado_at: Time.current)
+
+    travel_to Time.zone.local(2026, 11, 21, 0, 5)
+    partida.resuelto_at = Time.current
+
+    assert_equal 2, CalculadorDePuntaje.new(partida).factor_del_dia
+  end
 end
