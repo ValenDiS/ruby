@@ -319,7 +319,7 @@ Se juega desde la página **Críptico del día** (`/criptico-del-dia`), que est�
 
 ### Compartir por WhatsApp
 
-Al terminar una partida aparece el botón «Compartir por WhatsApp». `TextoParaCompartir` (`app/services/texto_para_compartir.rb`) arma un mensaje con la dificultad, el tiempo, las pistas, los puntos y la racha, y lo manda a `https://wa.me/?text=...`. **El mensaje nunca incluye la respuesta ni el enunciado.**
+Al terminar una partida aparece el botón «Compartir por WhatsApp». `TextoParaCompartir` (`app/services/texto_para_compartir.rb`) arma un mensaje con la dificultad, el tiempo, las pistas, los puntos y la racha, y lo manda a `https://api.whatsapp.com/send?text=...`. **El mensaje nunca incluye la respuesta ni el enunciado.**
 
 ### Decisiones de diseño
 
