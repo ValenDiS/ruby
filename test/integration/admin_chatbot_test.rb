@@ -30,12 +30,12 @@ class AdminChatbotTest < ActionDispatch::IntegrationTest
     } }
     assert_redirected_to edit_admin_nodo_chatbot_path(@menu)
     sign_out
-    get chatbot_path
+    get chatbot_path, headers: { "Turbo-Frame" => "chatbot_nodo" }
     assert_response :success
-    assert_select "main p", "¿Por dónde empezamos?"
-    assert_select "main a[href=?]", chatbot_path(nodo: "reglas"), text: "Leer las reglas"
-    get chatbot_path(nodo: "reglas")
-    assert_select "main a", text: "Volver al menú", count: 1
+    assert_select "template[data-chatbot-clave=bienvenida] p", "¿Por dónde empezamos?"
+    assert_select "turbo-frame a[href=?]", chatbot_path(nodo: "reglas"), text: "Leer las reglas"
+    get chatbot_path(nodo: "reglas"), headers: { "Turbo-Frame" => "chatbot_nodo" }
+    assert_select "turbo-frame a", text: "Volver al menú", count: 1
 
     sign_in_as(users(:admin))
     assert_no_difference("NodoChatbot.count") { delete admin_nodo_chatbot_path(tema) }
@@ -106,7 +106,7 @@ class AdminChatbotTest < ActionDispatch::IntegrationTest
   end
 
   test "el visitante puede leer la guía pero requiere login para administrarla" do
-    get chatbot_path
+    get chatbot_path, headers: { "Turbo-Frame" => "chatbot_nodo" }
     assert_response :success
     get admin_nodos_chatbot_path
     assert_redirected_to new_session_path

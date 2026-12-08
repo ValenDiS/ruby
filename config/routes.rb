@@ -1,6 +1,6 @@
 Rails.application.routes.draw do
   root "inicio#show"
-  get "como-se-juega", to: "chatbot#show", as: :chatbot
+  get "chatbot/tema", to: "chatbot#show", as: :chatbot
 
   scope module: :publico do
     resource :jugador, only: %i[ new create edit update ]

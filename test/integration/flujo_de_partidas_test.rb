@@ -2,7 +2,7 @@ require "test_helper"
 
 class FlujoDePartidasTest < ActionDispatch::IntegrationTest
   test "jugar desde cualquier página pide nombre si todavía no hay identidad" do
-    get chatbot_path
+    get tabla_de_posiciones_path
     assert_select "nav a[href=?]", new_partida_path, text: "Jugar"
 
     get new_partida_path

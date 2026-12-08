@@ -1,6 +1,17 @@
 require "test_helper"
 
 class ChatbotPublicoTest < ActionDispatch::IntegrationTest
+  test "la guía solo responde dentro del frame del chatbot" do
+    get "/como-se-juega"
+    assert_response :not_found
+
+    get chatbot_path(nodo: "tipos")
+    assert_response :not_found
+
+    get chatbot_path, headers: { "Turbo-Frame" => "otro_frame" }
+    assert_response :not_found
+  end
+
   test "un nodo recordado que ya no existe vuelve a la bienvenida dentro del frame" do
     load Rails.root.join("db/seeds/chatbot.rb")
     get chatbot_path(nodo: "eliminado"), headers: { "Turbo-Frame" => "chatbot_nodo" }
@@ -11,10 +22,10 @@ class ChatbotPublicoTest < ActionDispatch::IntegrationTest
   end
 
   test "si la guía todavía no está cargada el visitante recibe un mensaje" do
-    get chatbot_path
+    get chatbot_path, headers: { "Turbo-Frame" => "chatbot_nodo" }
 
     assert_response :success
-    assert_select "main p", "La guía todavía no está disponible."
+    assert_select "turbo-frame#chatbot_nodo p", "La guía todavía no está disponible."
   end
 
   test "un ejemplo deja de mostrarse si su enunciado pasa a ser jugable" do
@@ -52,15 +63,15 @@ class ChatbotPublicoTest < ActionDispatch::IntegrationTest
     ruta_tipos = chatbot_path(nodo: "tipos")
     ruta_ejemplo = chatbot_path(nodo: "anagrama")
 
-    get ruta_ejemplo
-    assert_select "main a[href=?]", ruta_tipos, text: "Ver otros tipos"
+    get ruta_ejemplo, headers: { "Turbo-Frame" => "chatbot_nodo" }
+    assert_select "turbo-frame a[href=?]", ruta_tipos, text: "Ver otros tipos"
 
     ejemplo = NodoChatbot.find_by!(clave: "anagrama")
     tipos = NodoChatbot.find_by!(clave: "tipos")
     ejemplo.opciones.create!(texto: "Más operaciones", destino: tipos)
 
-    get ruta_ejemplo
-    assert_select "main a[href=?]", ruta_tipos, count: 1, text: "Más operaciones"
-    assert_select "main a", count: 0, text: "Ver otros tipos"
+    get ruta_ejemplo, headers: { "Turbo-Frame" => "chatbot_nodo" }
+    assert_select "turbo-frame a[href=?]", ruta_tipos, count: 1, text: "Más operaciones"
+    assert_select "turbo-frame a", count: 0, text: "Ver otros tipos"
   end
 end

@@ -5,20 +5,18 @@ const claveAnterior = "rubipticos.chatbot.nodo"
 
 export default class extends Controller {
   static targets = ["panel", "conversacion", "marco", "estado"]
+  static values = { url: String }
 
   connect() {
     this.historial = this.leerHistorial()
   }
 
-  abrir(event) {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-
-    event.preventDefault()
+  abrir() {
     if (this.panelTarget.open) return
     this.panelTarget.showModal()
     if (this.pendiente) return
 
-    const url = new URL(event.currentTarget.href)
+    const url = new URL(this.urlValue, window.location.origin)
     const ultimo = this.historial.at(-1)
     if (ultimo) url.searchParams.set("nodo", ultimo.clave)
     const claves = new Set(this.historial.slice(0, -1).map((turno) => turno.clave))

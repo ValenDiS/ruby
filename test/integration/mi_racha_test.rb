@@ -6,7 +6,7 @@ class MiRachaTest < ActionDispatch::IntegrationTest
   end
 
   test "se llega desde el menú de cualquier página" do
-    get chatbot_path
+    get tabla_de_posiciones_path
 
     assert_select "nav a.nav-link[href=?]", racha_path, text: "Mi racha"
   end
