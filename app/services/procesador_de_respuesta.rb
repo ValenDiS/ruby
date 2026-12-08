@@ -59,8 +59,6 @@ class ProcesadorDeRespuesta
       puntos = if @calculador
         @calculador.call(@partida)
       else
-        raise PuntajeNoDisponible, "CalculadorDePuntaje todavía no integrado" unless defined?(CalculadorDePuntaje)
-
         CalculadorDePuntaje.new(@partida).calcular
       end
       unless puntos.is_a?(Integer) && puntos >= 10

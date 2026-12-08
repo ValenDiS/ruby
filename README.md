@@ -41,6 +41,15 @@ bin/rails test          # tests de modelos, servicios y controladores
 bin/rails test:system   # tests de sistema (necesitan Chrome)
 ```
 
+Para las pruebas JavaScript del cronómetro, con Node.js 22:
+
+```bash
+npm run test:javascript
+```
+
+Este comando usa el ejecutor de pruebas incluido en Node, sin levantar Rails ni
+necesitar Chrome. También se ejecuta con `bin/ci` y en GitHub Actions.
+
 ## Catálogo de crípticos y sincronización
 
 El catálogo se trae de la API JSON de la cátedra ([ecorrons/cryptics-api](https://github.com/ecorrons/cryptics-api)) **por HTTP** y se guarda en la base. El juego siempre lee los crípticos de la base: la API solo se consulta al sincronizar.
