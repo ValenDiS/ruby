@@ -6,7 +6,7 @@ class IdentidadJugadorTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "a[href=?]", new_jugador_path, text: "Elegir nombre"
 
-    get chatbot_path
+    get chatbot_path, headers: { "Turbo-Frame" => "chatbot_nodo" }
     assert_response :success
   end
 

@@ -23,7 +23,8 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body data-controller="chatbot" data-action="turbo:before-cache@document->chatbot#cerrar">
+  <body data-controller="chatbot" data-chatbot-url-value="<%= chatbot_path %>"
+        data-action="turbo:before-cache@document->chatbot#cerrar">
     <%= render "shared/menu" %>
     <%= render "shared/chatbot" %>
     <%= yield %>

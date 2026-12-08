@@ -350,6 +350,6 @@ En **Admin → Estadísticas** se pueden ver los últimos 7, 30 o 90 días. Cont
 
 ## Chatbot de reglas
 
-«Cómo se juega» abre la guía desde el menú público. Cada tema es un nodo en la base y cada opción apunta al nodo que sigue. Los seeds cargan el recorrido inicial una vez, para que después se puedan editar los temas y botones desde el admin.
+«Cómo se juega» y el avatar flotante de abajo a la derecha abren el mismo chat sobre la página que estás usando. El endpoint de la guía solo devuelve contenido al Turbo Frame del panel. Cada tema es un nodo en la base y cada opción apunta al nodo que sigue. Los seeds cargan el recorrido inicial una vez, para que después se puedan editar los temas y botones desde el admin.
 
 Stimulus agrega al chat una burbuja con la opción elegida y otra con la respuesta del asistente. Turbo Frame trae el tema y sus opciones. En `sessionStorage` guardamos las claves y las elecciones para retomar la conversación en la misma pestaña. Al reabrirla, Rails carga los temas del historial en conjunto y los vuelve a mostrar con los ejemplos que siguen siendo válidos para el catálogo activo. Desde un ejemplo podés elegir «Ver otros tipos» para volver directo al listado. [Controlador del panel](app/javascript/controllers/chatbot_controller.js)

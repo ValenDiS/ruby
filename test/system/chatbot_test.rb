@@ -14,7 +14,9 @@ class ChatbotTest < ApplicationSystemTestCase
     click_button "Guardar"
     assert_text "Tema creado."
     click_link "Volver a los temas"
+    assert_link "duracion", wait: 10
     click_link "bienvenida"
+    assert_selector "main h1", exact_text: "Editar tema · bienvenida", wait: 10
     within_fieldset "Agregar botón (opcional)" do
       fill_in "Texto del botón", with: "¿Hay límite de tiempo?"
       select "duracion", from: "Tema de destino"
@@ -23,19 +25,22 @@ class ChatbotTest < ApplicationSystemTestCase
     assert_text "Cambios guardados."
 
     click_button "Salir"
-    visit chatbot_path
-    within "main" do
+    assert_current_path new_session_path
+    visit root_path
+    click_button "Cómo se juega"
+    within "dialog[open]" do
       click_link "¿Hay límite de tiempo?"
-      assert_text "Podés tomarte el tiempo que necesites."
+      assert_selector ".chatbot-burbuja--asistente:last-child", text: "Podés tomarte el tiempo que necesites."
       click_link "Volver al menú"
-      assert_text "¿Qué querés aprender?"
+      assert_selector ".chatbot-burbuja--asistente:last-child", text: /¿Qué querés aprender?/
     end
+    assert_current_path root_path
   end
 
   test "un visitante conserva la conversación completa al reabrir la guía y volver al menú" do
     load Rails.root.join("db/seeds/chatbot.rb")
     visit root_path
-    click_link "Cómo se juega"
+    click_button "Cómo se juega"
 
     within "dialog[open]" do
       click_link "Los tipos de crípticos"
@@ -52,13 +57,9 @@ class ChatbotTest < ApplicationSystemTestCase
     assert_no_selector "dialog[open]"
     assert_current_path root_path
 
-    visit chatbot_path(nodo: "partes")
-    within "main" do
-      assert_text "Buscá la definición"
-    end
-    within "nav" do
-      click_link "Cómo se juega"
-    end
+    visit tabla_de_posiciones_path
+    find("button.chatbot-lanzador").click
+    assert_current_path tabla_de_posiciones_path
     within "dialog[open]" do
       assert_text "Con las cuatro letras de SACO podés formar CAOS."
       assert_selector ".chatbot-burbuja", count: 5
@@ -74,8 +75,8 @@ class ChatbotTest < ApplicationSystemTestCase
       find_button("Cerrar").send_keys(:escape)
     end
     assert_no_selector "dialog[open]"
-    assert_current_path chatbot_path(nodo: "partes")
-    within("nav") { click_link "Cómo se juega" }
+    assert_current_path tabla_de_posiciones_path
+    within("nav[aria-label='Menú del sitio']") { click_button "Cómo se juega" }
     assert_selector "dialog[open] .chatbot-burbuja", count: 11
   end
 end

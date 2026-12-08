@@ -1,4 +1,8 @@
-<%# El botón que abre el panel está en shared/_menu. El controlador Stimulus "chatbot" está en el <body>. %>
+<button type="button" class="chatbot-lanzador" aria-label="Abrir chat de ayuda"
+        aria-haspopup="dialog" aria-controls="panel_chatbot" data-action="chatbot#abrir">
+  <%= image_tag "chatbot-avatar.webp", alt: "", width: 56, height: 56 %>
+</button>
+
 <dialog id="panel_chatbot" class="chatbot-panel" aria-labelledby="titulo_chatbot"
         data-chatbot-target="panel">
   <div class="chatbot-caja">

@@ -1,7 +1,7 @@
 require "test_helper"
 
 class MenuPublicoTest < ActionDispatch::IntegrationTest
-  test "el layout público muestra el menú con las cuatro secciones" do
+  test "el layout público muestra el menú con el botón de la guía" do
     get root_path
 
     assert_response :success
@@ -10,15 +10,15 @@ class MenuPublicoTest < ActionDispatch::IntegrationTest
       assert_select "a.nav-link[href=?]", new_partida_path, "Jugar"
       assert_select "a.nav-link[href=?]", racha_path, "Mi racha"
       assert_select "a.nav-link[href=?]", tabla_de_posiciones_path, "Tabla de posiciones"
-      assert_select "a.nav-link[href=?]", chatbot_path, "Cómo se juega"
+      assert_select "button.nav-link[data-action='chatbot#abrir'][aria-controls=panel_chatbot]", "Cómo se juega"
     end
   end
 
-  # Si Turbo precarga /como-se-juega al pasar el mouse, el panel reutiliza la página completa
-  # y se queda en «Cargando la guía…». Por eso ese link no se precarga.
-  test "el link Cómo se juega no se precarga al pasar el mouse" do
-    get root_path
+  test "el avatar flotante abre el mismo panel desde otra página pública" do
+    get tabla_de_posiciones_path
 
-    assert_select "a.nav-link[href=?][data-turbo-prefetch=false][data-action='chatbot#abrir']", chatbot_path
+    assert_select "body[data-chatbot-url-value=?]", chatbot_path
+    assert_select "button.chatbot-lanzador[aria-label='Abrir chat de ayuda'][aria-controls=panel_chatbot][data-action='chatbot#abrir'] img"
+    assert_select "a[href=?]", chatbot_path, count: 0
   end
 end

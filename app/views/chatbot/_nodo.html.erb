@@ -1,9 +1,0 @@
-<% if nodo %>
-  <div data-chatbot-clave="<%= nodo.clave %>">
-    <%= render "mensaje", nodo: nodo, enunciados_activos: nil %>
-    <%= render "opciones", nodo: nodo, clase: "list-unstyled d-grid gap-2 mt-3",
-               clase_enlace: "btn btn-outline-primary text-start" %>
-  </div>
-<% else %>
-  <p>La guía todavía no está disponible.</p>
-<% end %>
